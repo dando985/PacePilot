@@ -1,11 +1,17 @@
 package com.dando.pacepilot.account.api;
 
 import com.dando.pacepilot.account.service.UserAccountService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.CookieClearingLogoutHandler;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +28,8 @@ import java.util.stream.Collectors;
 public class AuthController {
 
     private final UserAccountService accountService;
+    private final SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
+    private final CookieClearingLogoutHandler cookieClearingLogoutHandler = new CookieClearingLogoutHandler("JSESSIONID");
 
     public AuthController(UserAccountService accountService) {
         this.accountService = accountService;
@@ -43,6 +51,19 @@ public class AuthController {
         return accountService.getCurrentAccount();
     }
 
+    @DeleteMapping("/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCurrentAccount(@Valid @RequestBody DeleteAccountRequest body,
+                                     HttpServletRequest request,
+                                     HttpServletResponse response,
+                                     Authentication authentication
+    ) {
+        accountService.deleteCurrentAccount(body.currentPassword());
+
+        logoutHandler.logout(request, response, authentication);
+        cookieClearingLogoutHandler.logout(request, response, authentication);
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ProblemDetail handleAccountFailure(ResponseStatusException exception) {
         String detail = exception.getReason() == null ? "Unable to complete the account request." : exception.getReason();
@@ -52,13 +73,15 @@ public class AuthController {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleInvalidRequest(MethodArgumentNotValidException exception) {
-        String detail = exception.getBindingResult().getAllErrors().stream()
+        String detail = exception.getBindingResult()
+                .getAllErrors()
+                .stream()
                 .map(error -> error.getDefaultMessage())
                 .filter(message -> message != null && !message.isBlank())
                 .distinct()
                 .sorted()
                 .collect(Collectors.joining(" "));
 
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail.isBlank() ? "Invalid registration details." : detail);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail.isBlank() ? "Invalid account details." : detail);
     }
 }
