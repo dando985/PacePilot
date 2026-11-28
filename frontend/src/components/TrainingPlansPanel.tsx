@@ -63,7 +63,9 @@ const distanceLabels: Record<DistanceUnit, string> = {
     KILOMETERS: 'Kilometers',
 };
 
-export default function TrainingPlansPanel(props: { athleteId: string; activeView?: DashboardView; children?: ReactNode; }) {
+export default function TrainingPlansPanel(
+    props: {athleteId: string; activeView?: DashboardView; children?: ReactNode; settingsContent?: ReactNode;}
+) {
     const [planState, setPlanState] = useState<PlanState>({status: 'loading', plans: [], logs: null,});
 
     const [reloadCount, setReloadCount] = useState(0);
@@ -787,6 +789,12 @@ export default function TrainingPlansPanel(props: { athleteId: string; activeVie
                 <section className="profile-view" aria-label="Athlete profile" hidden={props.activeView !== 'profile'}>
                     {props.children}
                 </section>
+
+                {props.activeView === 'settings' && (
+                    <section className="settings-view" aria-label="Account settings">
+                        {props.settingsContent}
+                    </section>
+                )}
             </div>
 
             <aside className="assistant-sidebar" aria-label="Training assistant">
