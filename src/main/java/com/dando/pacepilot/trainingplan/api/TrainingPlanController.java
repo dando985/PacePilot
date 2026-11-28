@@ -11,13 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
@@ -70,6 +64,12 @@ public class TrainingPlanController {
     @GetMapping("/api/athletes/{athleteId}/training-plans")
     public List<TrainingPlan> findPlansByAthleteId(@PathVariable UUID athleteId) {
         return planService.findPlansByAthleteId(athleteId);
+    }
+
+    @DeleteMapping("/api/training-plans/{planId}")
+    public ResponseEntity<Void> deletePlan(@PathVariable UUID planId) {
+        planService.deletePlan(planId);
+        return ResponseEntity.noContent().build();
     }
 
     @ExceptionHandler(InvalidTrainingPlanException.class)

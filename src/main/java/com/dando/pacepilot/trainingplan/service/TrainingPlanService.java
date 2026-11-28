@@ -14,6 +14,7 @@ import com.dando.pacepilot.trainingplan.domain.FitnessGoal;
 import com.dando.pacepilot.trainingplan.api.RenameTrainingPlanRequest;
 import com.dando.pacepilot.trainingplan.api.UpdateTrainingPlanArchiveRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -50,6 +51,18 @@ public class TrainingPlanService {
         getPlanById(planId);
 
         return planRepository.setArchived(planId, request.archived()).orElseThrow(() -> new TrainingPlanNotFoundException(planId));
+    }
+
+    @Transactional
+    public void deletePlan(UUID planId) {
+        if (planId == null) {
+            throw new IllegalArgumentException("Training plan ID is required.");
+        }
+
+        // verify plan ownership before deletion
+        TrainingPlan plan = getPlanById(planId);
+
+        planRepository.deleteById(plan.id());
     }
 
     public TrainingPlan getPlanById(UUID planId) {
