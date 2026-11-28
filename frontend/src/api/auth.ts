@@ -20,11 +20,14 @@ export function registerAccount(request: RegisterAccountRequest): Promise<UserAc
 
 export function login(request: LoginRequest): Promise<void> {
     return apiRequest<void>('/auth/login', {
-        method: 'POST',
-        body: new URLSearchParams({email: request.email, password: request.password}),
+        method: 'POST', body: new URLSearchParams({email: request.email, password: request.password}),
     });
 }
 
 export function logout(): Promise<void> {
     return apiRequest<void>('/auth/logout', {method: 'POST'});
+}
+
+export function deleteAccount(currentPassword: string): Promise<void> {
+    return apiRequest<void>('/auth/me', {method: 'DELETE', body: {currentPassword}});
 }
