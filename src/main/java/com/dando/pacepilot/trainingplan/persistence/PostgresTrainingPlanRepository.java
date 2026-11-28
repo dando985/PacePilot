@@ -65,8 +65,8 @@ public class PostgresTrainingPlanRepository implements TrainingPlanRepository {
 
     @Override
     @Transactional
-    public void deleteByAthleteProfileId(UUID athleteProfileId) {
-        jpaRepository.deleteById(athleteProfileId);
+    public void deleteById(UUID id) {
+        jpaRepository.deleteById(id);
     }
 
     private TrainingPlanEntity toEntity(TrainingPlan plan) {
