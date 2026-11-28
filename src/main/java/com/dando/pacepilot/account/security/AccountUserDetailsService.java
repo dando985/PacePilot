@@ -2,12 +2,16 @@ package com.dando.pacepilot.account.security;
 
 import com.dando.pacepilot.account.persistence.UserAccountEntity;
 import com.dando.pacepilot.account.persistence.UserAccountJpaRepository;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
 
 // supplies an account's stored credentials to Spring Security for login authentication
 // Spring's authentication provider calls this service then checks the submitted password against the returned hash
@@ -34,9 +38,22 @@ public class AccountUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid email."));
 
         // builds Spring Security object to represent existing account, which is compared against submitted login credentials
-        return User.withUsername(account.getEmail())
-                .password(account.getPasswordHash())
-                .roles("USER")
-                .build();
+        return new AccountPrincipal(account);
+    }
+
+    public static final class AccountPrincipal extends User {
+
+        private static final long serialVersionUID = 1L;
+
+        private final UUID accountId;
+
+        private AccountPrincipal(UserAccountEntity account) {
+            super(account.getEmail(), account.getPasswordHash(), List.of(new SimpleGrantedAuthority("ROLE_USER")));
+            this.accountId = account.getId();
+        }
+
+        public UUID getAccountId() {
+            return accountId;
+        }
     }
 }
