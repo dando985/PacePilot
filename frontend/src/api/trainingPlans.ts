@@ -26,3 +26,7 @@ export function renameTrainingPlan(planId: string, request: RenameTrainingPlanRe
 export function setTrainingPlanArchived(planId: string, request: UpdateTrainingPlanArchiveRequest): Promise<TrainingPlan> {
     return apiRequest<TrainingPlan>(`/training-plans/${encodeURIComponent(planId)}/archived`, {method: 'PATCH', body: request});
 }
+
+export function deleteTrainingPlan(planId: string): Promise<void> {
+    return apiRequest<void>(`/training-plans/${encodeURIComponent(planId)}`, {method: 'DELETE'});
+}
