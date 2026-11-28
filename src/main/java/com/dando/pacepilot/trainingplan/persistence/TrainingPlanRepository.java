@@ -17,4 +17,6 @@ public interface TrainingPlanRepository {
     Optional<TrainingPlan> findById(UUID id);
 
     List<TrainingPlan> findByAthleteProfileId(UUID athleteProfileId);
+
+    void deleteByAthleteProfileId(UUID athleteProfileId);
 }

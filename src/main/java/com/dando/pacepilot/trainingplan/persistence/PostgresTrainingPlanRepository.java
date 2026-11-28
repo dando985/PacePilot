@@ -63,6 +63,12 @@ public class PostgresTrainingPlanRepository implements TrainingPlanRepository {
                 .toList();
     }
 
+    @Override
+    @Transactional
+    public void deleteByAthleteProfileId(UUID athleteProfileId) {
+        jpaRepository.deleteById(athleteProfileId);
+    }
+
     private TrainingPlanEntity toEntity(TrainingPlan plan) {
         FitnessGoal goal = plan.goal();
 
