@@ -1,25 +1,38 @@
 import {useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
-import {getTrainingPlans, setTrainingPlanArchived} from '../api/trainingPlans';
+import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../api/trainingPlans';
+import {deleteWorkoutLog, getWorkoutLogs} from '../api/workoutLogs';
+import {ApiError} from '../api/client';
+
 import CreateWorkoutLogForm from './CreateWorkoutLogForm';
 import EditWorkoutLogForm from './EditWorkoutLogForm';
 import GenerateTrainingPlanForm from './GenerateTrainingPlanForm';
 import RenameTrainingPlanForm from './RenameTrainingPlanForm';
+import TodayWorkoutCard from './TodayWorkoutCard';
 import TrainingAssistantPanel from './TrainingAssistantPanel';
 import TrainingPlanProgressSummary from './TrainingPlanProgressSummary';
 import WeeklyTrainingOverview from './WeeklyTrainingOverview';
-import {deleteWorkoutLog, getWorkoutLogs} from '../api/workoutLogs';
-import TodayWorkoutCard from './TodayWorkoutCard';
-import {ApiError} from '../api/client';
 
 import type {DistanceUnit, GoalType, TrainingPlan, WorkoutLog} from '../api/types';
 import type {DashboardView} from './AppSidebar';
 
 type PlanState =
-    | { status: 'loading'; plans: TrainingPlan[]; logs: WorkoutLog[] | null; }
-    | { status: 'success'; plans: TrainingPlan[]; logs: WorkoutLog[]; }
-    | { status: 'error'; message: string; plans: TrainingPlan[]; logs: WorkoutLog[] | null;
+    | {
+    status: 'loading';
+    plans: TrainingPlan[];
+    logs: WorkoutLog[] | null;
+}
+    | {
+    status: 'success';
+    plans: TrainingPlan[];
+    logs: WorkoutLog[];
+}
+    | {
+    status: 'error';
+    message: string;
+    plans: TrainingPlan[];
+    logs: WorkoutLog[] | null;
 };
 
 type ArchiveState =
@@ -30,6 +43,11 @@ type ArchiveState =
 type LogDeleteState =
     | {status: 'idle'}
     | {status: 'deleting'; logId: string}
+    | {status: 'error'; message: string};
+
+type PlanDeleteState =
+    | {status: 'idle'}
+    | {status: 'deleting'; planId: string}
     | {status: 'error'; message: string};
 
 const goalLabels: Record<GoalType, string> = {
@@ -45,29 +63,35 @@ const distanceLabels: Record<DistanceUnit, string> = {
     KILOMETERS: 'Kilometers',
 };
 
-export default function TrainingPlansPanel(props: {athleteId: string; activeView?: DashboardView; children?: ReactNode;}) {
-    const [planState, setPlanState] = useState<PlanState>({status: 'loading', plans: [], logs: null});
+export default function TrainingPlansPanel(props: { athleteId: string; activeView?: DashboardView; children?: ReactNode; }) {
+    const [planState, setPlanState] = useState<PlanState>({status: 'loading', plans: [], logs: null,});
+
     const [reloadCount, setReloadCount] = useState(0);
     const [renamingPlanId, setRenamingPlanId] = useState<string | null>(null);
     const [editingLogId, setEditingLogId] = useState<string | null>(null);
     const [planMessage, setPlanMessage] = useState<string | null>(null);
     const [showArchived, setShowArchived] = useState(false);
-    const [archiveState, setArchiveState] = useState<ArchiveState>({status: 'idle'});
+
+    const [archiveState, setArchiveState] = useState<ArchiveState>({status: 'idle',});
+
     const [showGenerationForm, setShowGenerationForm] = useState(false);
     const [generationFormVersion, setGenerationFormVersion] = useState(0);
-    const [logDeleteState, setLogDeleteState] = useState<LogDeleteState>({status: 'idle'});
+
+    const [logDeleteState, setLogDeleteState] = useState<LogDeleteState>({status: 'idle',});
+
+    const [planDeleteState, setPlanDeleteState] = useState<PlanDeleteState>({status: 'idle',});
+
+    const archivePending = useRef(false);
     const deletePending = useRef(false);
     const loadController = useRef<AbortController | null>(null);
 
-    const deleting = logDeleteState.status === 'deleting';
+    const archiving = archiveState.status === 'saving';
+    const deleting = logDeleteState.status === 'deleting' || planDeleteState.status === 'deleting';
 
     const generationFormId = `plan-generation-${props.athleteId}`;
 
     const showDashboard = props.activeView === undefined || props.activeView === 'dashboard';
     const showTrainingPlans = props.activeView === undefined || props.activeView === 'training-plans';
-
-    const archivePending = useRef(false);
-    const archiving = archiveState.status === 'saving';
 
     useEffect(() => {
         const controller = new AbortController();
@@ -100,9 +124,8 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
                     status: 'error',
                     plans: current.plans,
                     logs: current.logs,
-                    message:
-                        error instanceof ApiError
-                            ? error.message : 'Unable to load training plans and workout logs. Please try again.',
+                    message: error instanceof ApiError
+                        ? error.message : 'Unable to load training plans and workout logs. Please try again.',
                 }));
             }
         }
@@ -124,12 +147,20 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
         }
 
         setLogDeleteState({status: 'idle'});
+        setPlanDeleteState({status: 'idle'});
         setRenamingPlanId(null);
         setEditingLogId(null);
         setPlanMessage(null);
 
-        setArchiveState((current) => current.status === 'saving' ? current : {status: 'idle'});
-        setPlanState((current) => ({status: 'loading', plans: current.plans, logs: current.logs}));
+        setArchiveState((current) =>
+            current.status === 'saving' ? current : {status: 'idle'}
+        );
+
+        setPlanState((current) => ({
+            status: 'loading',
+            plans: current.plans,
+            logs: current.logs,
+        }));
 
         setReloadCount((count) => count + 1);
     }
@@ -142,9 +173,11 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
     }
 
     function startRenamingPlan(planId: string) {
-        if (archivePending.current) {
+        if (archivePending.current || deletePending.current) {
             return;
         }
+
+        setPlanDeleteState({status: 'idle'});
         setPlanMessage(null);
         setRenamingPlanId(planId);
     }
@@ -155,6 +188,7 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
         }
 
         setLogDeleteState({status: 'idle'});
+        setPlanDeleteState({status: 'idle'});
         setPlanMessage(null);
         setEditingLogId(logId);
     }
@@ -167,37 +201,41 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
 
             return {
                 ...current,
-                plans: current.plans.map((plan) => plan.id === renamedPlan.id ? renamedPlan : plan
+                plans: current.plans.map((plan) =>
+                    plan.id === renamedPlan.id ? renamedPlan : plan
                 ),
             };
         });
 
-        setRenamingPlanId((currentId) => currentId === renamedPlan.id ? null : currentId);
+        setRenamingPlanId((currentId) =>
+            currentId === renamedPlan.id ? null : currentId
+        );
 
         setPlanMessage(`Renamed plan to ${renamedPlan.name}.`);
         setReloadCount((count) => count + 1);
     }
 
     async function handleArchiveChange(plan: TrainingPlan) {
-        if (archivePending.current || renamingPlanId === plan.id) {
+        if (archivePending.current || deletePending.current || renamingPlanId === plan.id) {
             return;
         }
 
         archivePending.current = true;
+        setPlanDeleteState({status: 'idle'});
         setPlanMessage(null);
         setArchiveState({status: 'saving', planId: plan.id});
 
         let updatedPlan: TrainingPlan;
 
         try {
-            updatedPlan = await setTrainingPlanArchived(plan.id, {archived: !plan.archived,});
+            updatedPlan = await setTrainingPlanArchived(plan.id, {
+                archived: !plan.archived,
+            });
         } catch (error: unknown) {
             setArchiveState({
                 status: 'error',
-                message:
-                    error instanceof ApiError
-                        ? error.message
-                        : 'Unable to confirm the archive change. Refresh training plans to check its status.',
+                message: error instanceof ApiError
+                    ? error.message : 'Unable to confirm the archive change. Refresh training plans to check its status.',
             });
 
             return;
@@ -237,14 +275,17 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
                 ...current,
                 logs: [
                     ...current.logs.filter(
-                        (existing) => existing.plannedWorkoutId !== log.plannedWorkoutId
+                        (existing) =>
+                            existing.plannedWorkoutId !== log.plannedWorkoutId
                     ),
                     log,
                 ],
             };
         });
 
-        setEditingLogId((currentId) => currentId === log.id ? null : currentId);
+        setEditingLogId((currentId) =>
+            currentId === log.id ? null : currentId
+        );
 
         setPlanMessage('Workout log saved.');
         setReloadCount((count) => count + 1);
@@ -265,6 +306,7 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
         }
 
         deletePending.current = true;
+        setPlanDeleteState({status: 'idle'});
         setLogDeleteState({status: 'deleting', logId: log.id});
         setPlanMessage(null);
 
@@ -277,6 +319,7 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
                     ? error.message
                     : 'Unable to confirm deletion. Refresh training plans to check whether the log was deleted.',
             });
+
             return;
         } finally {
             deletePending.current = false;
@@ -295,9 +338,91 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
             };
         });
 
-        setEditingLogId((currentId) => currentId === log.id ? null : currentId);
+        setEditingLogId((currentId) =>
+            currentId === log.id ? null : currentId
+        );
+
         setLogDeleteState({status: 'idle'});
         setPlanMessage('Workout log deleted.');
+        setReloadCount((count) => count + 1);
+    }
+
+    async function handleDeletePlan(plan: TrainingPlan) {
+        if (deletePending.current || archivePending.current || renamingPlanId === plan.id) {
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `Permanently delete "${plan.name}"?\n\n`
+            + 'This deletes the plan, its weeks, scheduled workouts, and all associated workout logs. '
+            + 'Their recorded measurements will also be removed from dashboard totals.'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        const workoutIds = new Set(
+            plan.weeks.flatMap((week) =>
+                week.workouts.map((workout) => workout.id)
+            )
+        );
+
+        const deletedLogIds = new Set(
+            (planState.logs ?? [])
+                .filter((log) => workoutIds.has(log.plannedWorkoutId))
+                .map((log) => log.id)
+        );
+
+        deletePending.current = true;
+        setPlanDeleteState({status: 'deleting', planId: plan.id});
+        setLogDeleteState({status: 'idle'});
+        setArchiveState({status: 'idle'});
+        setPlanMessage(null);
+
+        try {
+            await deleteTrainingPlan(plan.id);
+        } catch (error: unknown) {
+            setPlanDeleteState({
+                status: 'error',
+                message: error instanceof ApiError
+                    ? error.message
+                    : 'Unable to confirm plan deletion. Refresh training plans to check whether the plan was deleted.',
+            });
+
+            return;
+        } finally {
+            deletePending.current = false;
+        }
+
+        loadController.current?.abort();
+
+        setPlanState((current) => {
+            if (current.logs === null) {
+                return current;
+            }
+
+            return {
+                ...current,
+                plans: current.plans.filter(
+                    (existing) => existing.id !== plan.id
+                ),
+                logs: current.logs.filter(
+                    (log) => !workoutIds.has(log.plannedWorkoutId)
+                ),
+            };
+        });
+
+        setRenamingPlanId((currentId) =>
+            currentId === plan.id ? null : currentId
+        );
+
+        setEditingLogId((currentId) =>
+            currentId !== null && deletedLogIds.has(currentId) ? null : currentId
+        );
+
+        setPlanDeleteState({status: 'idle'});
+        setPlanMessage(`Deleted "${plan.name}" and its workout logs.`);
         setReloadCount((count) => count + 1);
     }
 
@@ -315,7 +440,14 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
     return (
         <div className="training-workspace">
             <div className="training-workspace-main">
-                {logDeleteState.status === 'error' && (<p role="alert">{logDeleteState.message}</p>)}
+                {logDeleteState.status === 'error' && (
+                    <p role="alert">{logDeleteState.message}</p>
+                )}
+
+                {planDeleteState.status === 'error' && (
+                    <p role="alert">{planDeleteState.message}</p>
+                )}
+
                 <section className="dashboard-view" aria-label="Training dashboard" hidden={!showDashboard}>
                     {planState.status === 'loading' && (
                         <p role="status">
@@ -347,258 +479,309 @@ export default function TrainingPlansPanel(props: {athleteId: string; activeView
                 </section>
 
                 <section className="training-plans" aria-label="Training plans" hidden={!showTrainingPlans}>
-            <header className="training-plans-header">
-                <h2>Training plans</h2>
+                    <header className="training-plans-header">
+                        <h2>Training plans</h2>
 
-                <div className="plan-form-actions">
-                    <button type="button" onClick={reloadPlans} disabled={planState.status === 'loading' || archiving || deleting}>
-                        {planState.status === 'error' ? 'Retry' : 'Refresh'}
-                    </button>
+                        <div className="plan-form-actions">
+                            <button type="button" onClick={reloadPlans} disabled={planState.status === 'loading' || archiving || deleting}>
+                                {planState.status === 'error' ? 'Retry' : 'Refresh'}
+                            </button>
 
-                    <button type="button" aria-expanded={showGenerationForm} aria-controls={generationFormId}
-                        onClick={() => setShowGenerationForm((current) => !current)}
-                            disabled={archiving}
-                    >
-                        <span aria-hidden="true">
-                            {showGenerationForm ? '−' : '+'}
-                        </span>
-                        {showGenerationForm ? 'Hide form' : 'New plan'}
-                    </button>
-                </div>
-            </header>
+                            <button type="button" aria-expanded={showGenerationForm} aria-controls={generationFormId}
+                                    onClick={() => setShowGenerationForm((current) => !current)}
+                                    disabled={archiving || deleting}
+                            >
+                                <span aria-hidden="true">
+                                    {showGenerationForm ? '−' : '+'}
+                                </span>
+                                {showGenerationForm ? 'Hide form' : 'New plan'}
+                            </button>
+                        </div>
+                    </header>
 
-
-            <section id={generationFormId} aria-label="New training plan" hidden={!showGenerationForm}>
-                <GenerateTrainingPlanForm key={generationFormVersion} athleteId={props.athleteId}
-                                          onGenerated={handlePlanGenerated}
-                />
-            </section>
-
-            {planMessage !== null && (
-                <p role="status" className="plan-update-message">
-                    {planMessage}
-                </p>
-            )}
-
-            {archiveState.status === 'saving' && (<p role="status">Updating plan archive status...</p>)}
-
-            {archiveState.status === 'error' && (<p role="alert">{archiveState.message}</p>)}
-
-            {planState.status === 'success' && planState.plans.length > 0 && (
-                <p className="plan-archive-filter">
-                    <label>
-                        <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.currentTarget.checked)}
-                            disabled={archiving}
+                    <section id={generationFormId} aria-label="New training plan" hidden={!showGenerationForm}>
+                        <GenerateTrainingPlanForm key={generationFormVersion} athleteId={props.athleteId}
+                                                  onGenerated={handlePlanGenerated}
                         />
-                        Show archived plans
-                    </label>
-                </p>
-            )}
+                    </section>
 
-            {planState.status === 'loading' && (<p role="status">Loading training plans and workout logs...</p>)}
+                    {planMessage !== null && (
+                        <p role="status" className="plan-update-message">
+                            {planMessage}
+                        </p>
+                    )}
 
-            {planState.status === 'error' && (<p role="alert">{planState.message}</p>)}
+                    {archiveState.status === 'saving' && (<p role="status">Updating plan archive status...</p>)}
 
-            {planState.status === 'success' && (
-                visiblePlans.length === 0 ? (
-                    <p>
-                        {planState.plans.length === 0
-                            ? 'No training plans yet. Choose New plan to create your first one.'
-                            : 'No active training plans. Select "Show archived plans" to view or restore archived plans.'}
-                    </p>
-                ) : (
-                    <div className="plan-list">
-                        {visiblePlans.map((plan) => (
-                            <article key={plan.id} className="plan-card" data-archived={plan.archived}>
-                                <header className="plan-card-header">
-                                    <h3>{plan.name}</h3>
+                    {archiveState.status === 'error' && (<p role="alert">{archiveState.message}</p>)}
 
-                                    <button type="button" onClick={() => startRenamingPlan(plan.id)}
-                                        disabled={archiving}
-                                    >
-                                        Rename plan
-                                    </button>
-                                </header>
-
-                                {renamingPlanId === plan.id && (
-                                    <RenameTrainingPlanForm key={plan.id} plan={plan} onRenamed={handlePlanRenamed}
-                                        onCancel={() => setRenamingPlanId(null)}
+                    {planState.status === 'success'
+                        && planState.plans.length > 0 && (
+                            <p className="plan-archive-filter">
+                                <label>
+                                    <input type="checkbox" checked={showArchived}
+                                           onChange={(event) =>
+                                               setShowArchived(event.currentTarget.checked)}
+                                           disabled={archiving || deleting}
                                     />
-                                )}
+                                    Show archived plans
+                                </label>
+                            </p>
+                        )}
 
-                                <div className="plan-archive-actions">
-                                    <p>Status: {plan.archived ? 'Archived' : 'Active'}</p>
+                    {planState.status === 'loading' && (<p role="status">Loading training plans and workout logs...</p>)}
 
-                                    <button type="button" onClick={() => {void handleArchiveChange(plan);}}
-                                        disabled={archiving || renamingPlanId === plan.id}
-                                    >
-                                        {archiveState.status === 'saving' &&
-                                        archiveState.planId === plan.id
-                                            ? (plan.archived ? 'Restoring...' : 'Archiving...')
-                                            : (plan.archived ? 'Restore plan' : 'Archive plan')}
-                                    </button>
-                                </div>
+                    {planState.status === 'error' && (<p role="alert">{planState.message}</p>)}
 
-                                <p>{plan.startDate} – {plan.endDate}</p>
+                    {planState.status === 'success' && (
+                        visiblePlans.length === 0 ? (
+                            <p>
+                                {planState.plans.length === 0
+                                    ? 'No training plans yet. Choose New plan to create your first one.'
+                                    : 'No active training plans. Select "Show archived plans" to view or restore archived plans.'}
+                            </p>
+                        ) : (
+                            <div className="plan-list">
+                                {visiblePlans.map((plan) => (
+                                    <article key={plan.id} className="plan-card" data-archived={plan.archived}>
+                                        <header className="plan-card-header">
+                                            <h3>{plan.name}</h3>
 
-                                <p>Goal: {goalLabels[plan.goal.type]}</p>
+                                            <button type="button" onClick={() => startRenamingPlan(plan.id)}
+                                                    disabled={archiving || deleting}
+                                            >
+                                                Rename plan
+                                            </button>
+                                        </header>
 
-                                <p>Goal target date: {plan.goal.targetDate}</p>
+                                        {renamingPlanId === plan.id && (
+                                            <RenameTrainingPlanForm key={plan.id} plan={plan} onRenamed={handlePlanRenamed}
+                                                                    onCancel={() => setRenamingPlanId(null)
+                                            }
+                                            />
+                                        )}
 
-                                {plan.goal.targetTimeMinutes !== null && (
-                                    <p>
-                                        Target finish time: {plan.goal.targetTimeMinutes} min
-                                    </p>
-                                )}
+                                        <div className="plan-archive-actions">
+                                            <p>
+                                                Status: {plan.archived ? 'Archived' : 'Active'}
+                                            </p>
 
-                                <p>
-                                    Training days per week: {plan.availableTrainingDaysPerWeek}
-                                </p>
+                                            <button type="button" onClick={() => void handleArchiveChange(plan)}
+                                                    disabled={archiving || deleting || renamingPlanId === plan.id}
+                                            >
+                                                {archiveState.status === 'saving'
+                                                && archiveState.planId === plan.id
+                                                    ? (plan.archived ? 'Restoring...' : 'Archiving...')
+                                                    : (plan.archived ? 'Restore plan' : 'Archive plan'
+                                                    )}
+                                            </button>
 
-                                <p>
-                                    Preferred distance unit: {distanceLabels[plan.distanceUnit]}
-                                </p>
+                                            <button type="button" onClick={() => void handleDeletePlan(plan)}
+                                                    disabled={archiving || deleting || renamingPlanId === plan.id}
+                                            >
+                                                {planDeleteState.status === 'deleting'
+                                                && planDeleteState.planId === plan.id ? 'Deleting...' : 'Delete plan'}
+                                            </button>
+                                        </div>
 
-                                <TrainingPlanProgressSummary plan={plan} logs={planState.logs}/>
+                                        <p>
+                                            {plan.startDate} – {plan.endDate}
+                                        </p>
 
-                                <details>
-                                    <summary>View workouts</summary>
+                                        <p>
+                                            Goal: {goalLabels[plan.goal.type]}
+                                        </p>
 
-                                    {plan.weeks.map((week) => (
-                                        <section key={week.weekNumber} className="plan-week">
-                                            <h4>Week {week.weekNumber}</h4>
-                                            <p>Starts {week.startDate}</p>
+                                        <p>
+                                            Goal target date: {plan.goal.targetDate}
+                                        </p>
 
-                                            <ul className="workout-list">
-                                                {week.workouts.map((workout) => {
-                                                    const log = logsByWorkoutId.get(workout.id);
+                                        {plan.goal.targetTimeMinutes !== null && (
+                                            <p>
+                                                Target finish time:{' '}
+                                                {plan.goal.targetTimeMinutes} min
+                                            </p>
+                                        )}
 
-                                                    return (
-                                                        <li key={workout.id}>
-                                                            <h5>{workout.title}</h5>
-                                                            <p>Scheduled: {workout.scheduledDate}</p>
+                                        <p>
+                                            Training days per week:{' '}
+                                            {plan.availableTrainingDaysPerWeek}
+                                        </p>
 
-                                                            <p className="workout-status">
-                                                                {log ? 'Completed' : 'Not logged'}
-                                                            </p>
+                                        <p>
+                                            Preferred distance unit:{' '}
+                                            {distanceLabels[plan.distanceUnit]}
+                                        </p>
 
-                                                            {workout.targetDistance !== null &&
-                                                                workout.distanceUnit !== null && (
+                                        <TrainingPlanProgressSummary plan={plan} logs={planState.logs}/>
+
+                                        <details>
+                                            <summary>View workouts</summary>
+
+                                            {plan.weeks.map((week) => (
+                                                <section key={week.weekNumber} className="plan-week">
+                                                    <h4>Week {week.weekNumber}</h4>
+                                                    <p>Starts {week.startDate}</p>
+
+                                                    <ul className="workout-list">
+                                                        {week.workouts.map((workout) => {
+                                                            const log = logsByWorkoutId.get(
+                                                                workout.id
+                                                            );
+
+                                                            return (
+                                                                <li key={workout.id}>
+                                                                    <h5>{workout.title}</h5>
+
                                                                     <p>
-                                                                        Planned distance: {workout.targetDistance}{' '}
-                                                                        {workout.distanceUnit === 'MILES' ? 'mi' : 'km'}
+                                                                        Scheduled:{' '}
+                                                                        {workout.scheduledDate}
                                                                     </p>
-                                                                )}
 
-                                                            {workout.targetDurationMinutes !== null && (
-                                                                <p>
-                                                                    Planned duration: {workout.targetDurationMinutes} min
-                                                                </p>
-                                                            )}
+                                                                    <p className="workout-status">
+                                                                        {log ? 'Completed' : 'Not logged'}
+                                                                    </p>
 
-                                                            <p className="workout-instructions">
-                                                                {workout.instructions}
-                                                            </p>
+                                                                    {workout.targetDistance !== null
+                                                                        && workout.distanceUnit !== null && (
+                                                                            <p>
+                                                                                Planned distance:{' '}
+                                                                                {workout.targetDistance}{' '}
+                                                                                {workout.distanceUnit === 'MILES'
+                                                                                    ? 'mi' : 'km'}
+                                                                            </p>
+                                                                        )}
 
-                                                            {log ? (
-                                                                <div className="workout-log">
-                                                                    {editingLogId === log.id ? (
-                                                                        <EditWorkoutLogForm key={log.id} log={log}
-                                                                            onUpdated={handleLogSaved}
-                                                                            onCancel={() => setEditingLogId(null)}
-                                                                        />
-                                                                    ) : (
-                                                                        <>
-                                                                            <header
-                                                                                className="workout-log-header"
-                                                                                style={{flexWrap: 'wrap'}}
-                                                                            >
-                                                                                <h6>Completion details</h6>
-
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => startEditingLog(log.id)}
-                                                                                    disabled={deleting}
-                                                                                >
-                                                                                    Edit log
-                                                                                </button>
-
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => void handleDeleteLog(log, workout.title)}
-                                                                                    disabled={deleting || archiving}
-                                                                                >
-                                                                                    {logDeleteState.status === 'deleting'
-                                                                                    && logDeleteState.logId === log.id
-                                                                                        ? 'Deleting...' : 'Delete log'}
-                                                                                </button>
-                                                                            </header>
-
-                                                                            <p>Completed: {log.completedDate}</p>
-
-                                                                            {log.actualDistance !== null &&
-                                                                                log.distanceUnit !== null && (
-                                                                                    <p>
-                                                                                        Actual distance: {log.actualDistance}{' '}
-                                                                                        {log.distanceUnit === 'MILES'
-                                                                                            ? 'mi'
-                                                                                            : 'km'}
-                                                                                    </p>
-                                                                                )}
-
-                                                                            {log.actualDurationMinutes !== null && (
-                                                                                <p>
-                                                                                    Actual duration: {log.actualDurationMinutes} min
-                                                                                </p>
-                                                                            )}
-
-                                                                            {typeof log.stepCount === 'number' && (
-                                                                                <p>Steps: {log.stepCount.toLocaleString()}</p>
-                                                                            )}
-
-                                                                            {typeof log.caloriesBurnedKcal === 'number' && (
-                                                                                <p>
-                                                                                    Calories burned: {log.caloriesBurnedKcal.toLocaleString()} kcal
-                                                                                </p>
-                                                                            )}
-
-                                                                            {typeof log.averageHeartRateBpm === 'number' && (
-                                                                                <p>
-                                                                                    Average heart rate: {log.averageHeartRateBpm.toLocaleString()} bpm
-                                                                                </p>
-                                                                            )}
-
-                                                                            {log.notes !== null && (
-                                                                                <p className="workout-log-notes">
-                                                                                    Notes: {log.notes}
-                                                                                </p>
-                                                                            )}
-                                                                        </>
+                                                                    {workout.targetDurationMinutes !== null && (
+                                                                        <p>
+                                                                            Planned duration:{' '}
+                                                                            {workout.targetDurationMinutes} min
+                                                                        </p>
                                                                     )}
-                                                                </div>
-                                                            ) : (
-                                                                <details className="workout-log-details">
-                                                                    <summary>Log workout</summary>
 
-                                                                    <CreateWorkoutLogForm planId={plan.id}
-                                                                        workoutId={workout.id}
-                                                                        onCreated={handleLogSaved}
-                                                                    />
-                                                                </details>
-                                                            )}
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        </section>
-                                    ))}
-                                </details>
-                            </article>
-                        ))}
-                    </div>
-                )
-            )}
+                                                                    <p className="workout-instructions">
+                                                                        {workout.instructions}
+                                                                    </p>
 
+                                                                    {log ? (
+                                                                        <div className="workout-log">
+                                                                            {editingLogId === log.id ? (
+                                                                                <EditWorkoutLogForm
+                                                                                    key={log.id}
+                                                                                    log={log}
+                                                                                    onUpdated={handleLogSaved}
+                                                                                    onCancel={() =>
+                                                                                        setEditingLogId(null)
+                                                                                    }
+                                                                                />
+                                                                            ) : (
+                                                                                <>
+                                                                                    <header
+                                                                                        className="workout-log-header"
+                                                                                        style={{flexWrap: 'wrap'}}
+                                                                                    >
+                                                                                        <h6>Completion details</h6>
+
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            onClick={() =>
+                                                                                                startEditingLog(log.id)
+                                                                                            }
+                                                                                            disabled={deleting}
+                                                                                        >
+                                                                                            Edit log
+                                                                                        </button>
+
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            onClick={() =>
+                                                                                                void handleDeleteLog(
+                                                                                                    log,
+                                                                                                    workout.title
+                                                                                                )
+                                                                                            }
+                                                                                            disabled={deleting || archiving}
+                                                                                        >
+                                                                                            {logDeleteState.status === 'deleting'
+                                                                                            && logDeleteState.logId === log.id
+                                                                                                ? 'Deleting...'
+                                                                                                : 'Delete log'}
+                                                                                        </button>
+                                                                                    </header>
+
+                                                                                    <p>
+                                                                                        Completed:{' '}
+                                                                                        {log.completedDate}
+                                                                                    </p>
+
+                                                                                    {log.actualDistance !== null
+                                                                                        && log.distanceUnit !== null && (
+                                                                                            <p>
+                                                                                                Actual distance:{' '}
+                                                                                                {log.actualDistance}{' '}
+                                                                                                {log.distanceUnit === 'MILES'
+                                                                                                    ? 'mi' : 'km'}
+                                                                                            </p>
+                                                                                        )}
+
+                                                                                    {log.actualDurationMinutes !== null && (
+                                                                                        <p>
+                                                                                            Actual duration:{' '}
+                                                                                            {log.actualDurationMinutes} min
+                                                                                        </p>
+                                                                                    )}
+
+                                                                                    {typeof log.stepCount === 'number' && (
+                                                                                        <p>
+                                                                                            Steps:{' '}
+                                                                                            {log.stepCount.toLocaleString()}
+                                                                                        </p>
+                                                                                    )}
+
+                                                                                    {typeof log.caloriesBurnedKcal === 'number' && (
+                                                                                        <p>
+                                                                                            Calories burned:{' '}
+                                                                                            {log.caloriesBurnedKcal.toLocaleString()} kcal
+                                                                                        </p>
+                                                                                    )}
+
+                                                                                    {typeof log.averageHeartRateBpm === 'number' && (
+                                                                                        <p>
+                                                                                            Average heart rate:{' '}
+                                                                                            {log.averageHeartRateBpm.toLocaleString()} bpm
+                                                                                        </p>
+                                                                                    )}
+
+                                                                                    {log.notes !== null && (
+                                                                                        <p className="workout-log-notes">
+                                                                                            Notes: {log.notes}
+                                                                                        </p>
+                                                                                    )}
+                                                                                </>
+                                                                            )}
+                                                                        </div>
+                                                                    ) : (
+                                                                        <details className="workout-log-details">
+                                                                            <summary>Log workout</summary>
+
+                                                                            <CreateWorkoutLogForm planId={plan.id}
+                                                                                workoutId={workout.id}
+                                                                                onCreated={handleLogSaved}
+                                                                            />
+                                                                        </details>
+                                                                    )}
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </section>
+                                            ))}
+                                        </details>
+                                    </article>
+                                ))}
+                            </div>
+                        )
+                    )}
                 </section>
 
                 <section className="profile-view" aria-label="Athlete profile" hidden={props.activeView !== 'profile'}>
