@@ -134,7 +134,6 @@ public class UserAccountService {
         }
     }
 
-
     // Identifies violations of the case-insensitive email uniqueness constraint.
     private boolean isDuplicateEmail(DataIntegrityViolationException exception) {
         Throwable cause = exception;
