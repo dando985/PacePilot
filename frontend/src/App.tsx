@@ -1,9 +1,9 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
-import {deleteAccount, getCurrentAccount, logout} from './api/auth';
+import {changePassword, deleteAccount, getCurrentAccount, logout} from './api/auth';
 import {getCurrentAthleteProfile} from './api/athletes';
-import {ApiError} from './api/client';
+import {ApiError, setApiSession, subscribeToSessionExpiry} from './api/client';
 
 import AppSidebar from './components/AppSidebar';
 import CreateAthleteProfileForm from './components/CreateAthleteProfileForm';
@@ -23,12 +23,16 @@ type SessionState =
     | {status: 'anonymous'; message?: string}
     | {status: 'authenticated'; account: UserAccount}
     | {status: 'signingOut'}
-    | {status: 'error'; message: string; retry: 'session' | 'logout';};
+    | { status: 'error'; message: string; retry: 'session' | 'logout';};
 
 type ProfileState =
     | {status: 'loading'}
     | {status: 'success'; profile: AthleteProfile | null}
     | {status: 'error'; message: string};
+
+type AccountAction = 'idle' | 'changing-password' | 'deleting';
+
+const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 
 const genderLabels: Record<Gender, string> = {
   MALE: 'Male',
@@ -58,14 +62,44 @@ const viewTitles: Record<DashboardView, string> = {
 
 export default function App() {
   const [session, setSession] = useState<SessionState>({status: 'loading'});
-
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [activeView, setActiveView] = useState<DashboardView>('dashboard');
   const [sessionReload, setSessionReload] = useState(0);
-  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [accountAction, setAccountAction] = useState<AccountAction>('idle');
 
   const accountActionPending = useRef(false);
+  const currentAccountId = useRef<string | null>(null);
+  const expiryDuringAccountAction = useRef<string | null>(null);
   const sessionController = useRef<AbortController | null>(null);
+
+  const showSignIn = useCallback((message?: string) => {
+    sessionController.current?.abort();
+    currentAccountId.current = null;
+
+    setApiSession(null);
+    setAuthMode('login');
+    setActiveView('dashboard');
+    setSession({status: 'anonymous', message});
+  }, []);
+
+  const handleSessionExpired = useCallback((accountId: string) => {
+    if (currentAccountId.current !== accountId) {
+      return;
+    }
+
+    if (accountActionPending.current) {
+      // Let the account action finish before choosing the sign-in message.
+      expiryDuringAccountAction.current = accountId;
+      return;
+    }
+
+    showSignIn(SESSION_EXPIRED_MESSAGE);
+  }, [showSignIn]);
+
+  useEffect(
+      () => subscribeToSessionExpiry(handleSessionExpired),
+      [handleSessionExpired]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,13 +109,24 @@ export default function App() {
       try {
         const account = await getCurrentAccount(controller.signal);
 
-        if (!controller.signal.aborted) {
-          setSession(account === null ? {status: 'anonymous'} : {status: 'authenticated', account});
+        if (controller.signal.aborted) {
+          return;
         }
-      } catch {
-        if (!controller.signal.aborted) {
-          setSession({status: 'error', message: 'Unable to check your session. Please try again.', retry: 'session'});
+
+        if (account === null) {
+          showSignIn(
+              currentAccountId.current === null ? undefined : SESSION_EXPIRED_MESSAGE
+          );
+        } else {
+          currentAccountId.current = account.id;
+          setSession({status: 'authenticated', account});
         }
+      } catch (error: unknown) {
+        if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+          return;
+        }
+
+        setSession({status: 'error', message: 'Unable to check your session. Please try again.', retry: 'session'});
       }
     }
 
@@ -94,21 +139,7 @@ export default function App() {
         sessionController.current = null;
       }
     };
-  }, [sessionReload]);
-
-  const handleSessionExpired = useCallback((accountId: string) => {
-    if (accountActionPending.current) {
-      return;
-    }
-
-    setSession((current) => {
-      if (current.status === 'authenticated' && current.account.id === accountId) {
-        return {status: 'anonymous', message: 'Your session has expired. Sign in again to continue.'};
-      }
-
-      return current;
-    });
-  }, []);
+  }, [sessionReload, showSignIn]);
 
   function handleNavigate(view: DashboardView) {
     if (accountActionPending.current) {
@@ -130,6 +161,9 @@ export default function App() {
 
   function handleLoggedIn(account: UserAccount) {
     sessionController.current?.abort();
+    currentAccountId.current = account.id;
+
+    setApiSession(account.id);
     setAuthMode('login');
     setActiveView('dashboard');
     setSession({status: 'authenticated', account});
@@ -140,64 +174,81 @@ export default function App() {
       return;
     }
 
+    const accountId = currentAccountId.current;
+
     accountActionPending.current = true;
+    expiryDuringAccountAction.current = null;
     sessionController.current?.abort();
     setSession({status: 'signingOut'});
 
     try {
       await logout();
-
-      setAuthMode('login');
-      setActiveView('dashboard');
-      setSession({status: 'anonymous'});
+      showSignIn();
     } catch {
-      setSession({status: 'error', message: 'Unable to confirm sign-out. Please try again.', retry: 'logout'});
+      if (accountId !== null && expiryDuringAccountAction.current === accountId) {
+        showSignIn(SESSION_EXPIRED_MESSAGE);
+      } else {
+        setSession({status: 'error', message: 'Unable to confirm sign-out. Please try again.', retry: 'logout'});
+      }
     } finally {
       accountActionPending.current = false;
+      expiryDuringAccountAction.current = null;
     }
   }
 
-  async function handleDeleteAccount(currentPassword: string) {
+  async function performAccountChange(action: Exclude<AccountAction, 'idle'>, operation: () => Promise<void>,
+                                      successMessage: string): Promise<void> {
     if (accountActionPending.current) {
       throw new Error('An account request is already in progress.');
     }
 
-    if (session.status !== 'authenticated') {
-      throw new ApiError(401, 'Your session has expired. Sign in again to continue.');
+    if (session.status !== 'authenticated' || currentAccountId.current !== session.account.id) {
+      throw new ApiError(401, SESSION_EXPIRED_MESSAGE);
     }
 
     const accountId = session.account.id;
 
     accountActionPending.current = true;
-    setDeletingAccount(true);
+    expiryDuringAccountAction.current = null;
+    setAccountAction(action);
     sessionController.current?.abort();
 
     try {
-      await deleteAccount(currentPassword);
-    } catch (error: unknown) {
-      if (error instanceof ApiError && error.status === 401) {
-        setAuthMode('login');
-        setActiveView('dashboard');
+      await operation();
 
-        setSession((current) =>
-            current.status === 'authenticated'
-            && current.account.id === accountId
-                ? {status: 'anonymous', message: 'Your session has expired. Sign in again to continue.'} : current
-        );
+      if (currentAccountId.current === accountId) {
+        showSignIn(successMessage);
+      }
+    } catch (error: unknown) {
+      if (currentAccountId.current === accountId
+          && ((error instanceof ApiError && error.status === 401) || expiryDuringAccountAction.current === accountId)) {
+        showSignIn(SESSION_EXPIRED_MESSAGE);
       }
 
       throw error;
     } finally {
       accountActionPending.current = false;
-      setDeletingAccount(false);
+      expiryDuringAccountAction.current = null;
+      setAccountAction('idle');
     }
+  }
 
-    setAuthMode('login');
-    setActiveView('dashboard');
+  function handleChangePassword(
+      currentPassword: string,
+      newPassword: string
+  ): Promise<void> {
+    return performAccountChange(
+        'changing-password',
+        () => changePassword(currentPassword, newPassword),
+        'Your password has been changed. Sign in again with your new password.'
+    );
+  }
 
-    setSession((current) =>
-        current.status === 'authenticated'
-        && current.account.id === accountId ? {status: 'anonymous', message: 'Your account has been deleted.'} : current
+  function handleDeleteAccount(currentPassword: string): Promise<void> {
+    return performAccountChange(
+        'deleting',
+        () => deleteAccount(currentPassword),
+        'Your account has been deleted.'
     );
   }
 
@@ -209,11 +260,14 @@ export default function App() {
     }
   }
 
+  const accountBusy = accountAction !== 'idle';
+
   if (session.status === 'authenticated') {
     const account = session.account;
 
     const settingsContent = activeView === 'settings' ? (
-        <SettingsPanel key={`settings:${account.id}`} email={account.email} deleting={deletingAccount}
+        <SettingsPanel key={`settings:${account.id}`} email={account.email} deleting={accountAction === 'deleting'}
+                       changingPassword={accountAction === 'changing-password'} onChangePassword={handleChangePassword}
                        onDeleteAccount={handleDeleteAccount}
         />
     ) : null;
@@ -221,8 +275,7 @@ export default function App() {
     return (
         <div className="app app-shell">
           <AppSidebar email={account.email} activeView={activeView} onNavigate={handleNavigate}
-                      onSignOut={() => void handleLogout()}
-                      disabled={deletingAccount}
+                      onSignOut={() => void handleLogout()} disabled={accountBusy}
           />
 
           <main className="app-main" aria-labelledby="app-page-title">
@@ -232,19 +285,14 @@ export default function App() {
               </div>
 
               <div className="account-controls">
-                <button
-                    type="button"
-                    onClick={reloadSession}
-                    disabled={deletingAccount}
-                >
+                <button type="button" onClick={reloadSession} disabled={accountBusy}>
                   Refresh
                 </button>
               </div>
             </header>
 
             <AthleteDashboard key={account.id} accountId={account.id} activeView={activeView} onNavigate={handleNavigate}
-                              onSessionExpired={handleSessionExpired}
-                              settingsContent={settingsContent}
+                              onSessionExpired={handleSessionExpired} settingsContent={settingsContent}
             />
           </main>
         </div>
@@ -258,9 +306,7 @@ export default function App() {
             <p className="app-name">PacePilot</p>
             <h1>Find your pace.</h1>
 
-            {session.status === 'anonymous' && session.message && (
-                <p role="status">{session.message}</p>
-            )}
+            {session.status === 'anonymous' && session.message && (<p role="status">{session.message}</p>)}
           </div>
         </header>
 
@@ -280,20 +326,18 @@ export default function App() {
 
         {session.status === 'anonymous' && (
             authMode === 'login' ? (
-                <LoginForm onLoggedIn={handleLoggedIn} onShowRegistration={() => setAuthMode('register')}/>
-            ) : (<RegisterForm onShowLogin={() => setAuthMode('login')}/>)
+                <LoginForm onLoggedIn={handleLoggedIn} onShowRegistration={() => setAuthMode('register')}/>)
+                : (<RegisterForm onShowLogin={() => setAuthMode('login')}/>)
         )}
       </main>
   );
 }
 
 function AthleteDashboard(
-    props: { accountId: string; activeView: DashboardView; onNavigate: (view: DashboardView) => void;
-      onSessionExpired: (accountId: string) => void; settingsContent: ReactNode;
-    }
+    props: {accountId: string; activeView: DashboardView; onNavigate: (view: DashboardView) => void;
+      onSessionExpired: (accountId: string) => void; settingsContent: ReactNode;}
 ) {
   const [profileState, setProfileState] = useState<ProfileState>({status: 'loading'});
-
   const [reloadCount, setReloadCount] = useState(0);
   const [editing, setEditing] = useState(false);
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
@@ -366,13 +410,13 @@ function AthleteDashboard(
 
         {!showSettings
             && profileState.status === 'success'
-            && profile === null && (
+            && profile === null
+            && (
                 props.activeView === 'profile' ? (
                     <CreateAthleteProfileForm onCreated={reloadProfile}/>
                 ) : (
                     <section className="profile-setup">
                       <h2>Create your athlete profile</h2>
-
                       <p>
                         Add your athlete details to start building training
                         plans and recording workouts.
@@ -389,11 +433,7 @@ function AthleteDashboard(
             <TrainingPlansPanel key={`training-plans:${profile.id}`} athleteId={profile.id} activeView={props.activeView}
                                 settingsContent={props.settingsContent}
             >
-              {profileMessage !== null && (
-                  <p role="status" className="profile-update-message">
-                    {profileMessage}
-                  </p>
-              )}
+              {profileMessage !== null && (<p role="status" className="profile-update-message">{profileMessage}</p>)}
 
               <article className="profile-card">
                 <h2>{profile.displayName}</h2>
@@ -428,7 +468,9 @@ function AthleteDashboard(
                 <p>
                   Experience
                   <br/>
-                  <strong>{experienceLabels[profile.experienceLevel]}</strong>
+                  <strong>
+                    {experienceLabels[profile.experienceLevel]}
+                  </strong>
                 </p>
 
                 {!editing && (
