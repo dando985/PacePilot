@@ -49,6 +49,14 @@ public class UserAccountEntity {
         return passwordHash;
     }
 
+    public void changePasswordHash(String newPasswordHash) {
+        if (newPasswordHash == null || newPasswordHash.isBlank()) {
+            throw new IllegalArgumentException("Password hash is required.");
+        }
+
+        this.passwordHash = newPasswordHash;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
