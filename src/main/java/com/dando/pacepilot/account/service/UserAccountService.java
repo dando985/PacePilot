@@ -1,6 +1,7 @@
 package com.dando.pacepilot.account.service;
 
 import com.dando.pacepilot.account.api.AccountResponse;
+import com.dando.pacepilot.account.api.ChangePasswordRequest;
 import com.dando.pacepilot.account.api.RegisterAccountRequest;
 import com.dando.pacepilot.account.persistence.UserAccountEntity;
 import com.dando.pacepilot.account.persistence.UserAccountJpaRepository;
@@ -70,6 +71,26 @@ public class UserAccountService {
     }
 
     @Transactional
+    public void changeCurrentPassword(@NotNull @Valid ChangePasswordRequest request) {
+        UserAccountEntity account = findCurrentAccount();
+        verifyCurrentPassword(account, request.currentPassword());
+
+        String newPassword = request.newPassword();
+
+        if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "The new password must be different from the current password."
+            );
+        }
+
+        String newPasswordHash = passwordEncoder.encode(newPassword);
+
+        account.changePasswordHash(newPasswordHash);
+        accountRepository.save(account);
+    }
+
+    @Transactional
     public void deleteCurrentAccount(String currentPassword) {
         UserAccountEntity account = findCurrentAccount();
 
@@ -100,6 +121,19 @@ public class UserAccountService {
                 .findById(principal.getAccountId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required."));
     }
+
+    private void verifyCurrentPassword(UserAccountEntity account, String currentPassword) {
+        if (currentPassword == null || currentPassword.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is required.");
+        }
+
+        if (currentPassword.length() > 72
+                || currentPassword.getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(currentPassword, account.getPasswordHash())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The current password is incorrect.");
+        }
+    }
+
 
     // Identifies violations of the case-insensitive email uniqueness constraint.
     private boolean isDuplicateEmail(DataIntegrityViolationException exception) {
