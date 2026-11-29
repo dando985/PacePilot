@@ -972,11 +972,37 @@ body:has(.athlete-dashboard) .app-header {
   font-size: 0.875rem;
 }
 
+.account-password-form,
 .account-delete-form {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   margin: 0;
   padding: 1.75rem;
+}
+
+.account-password-form {
+  border-color: rgb(201 242 122 / 24%);
+  background:
+          linear-gradient(135deg, rgb(201 242 122 / 4%), transparent 65%),
+          var(--color-surface);
+}
+
+.account-password-form > h3 {
+  color: var(--color-primary);
+}
+
+.account-password-form > p:not([role]) {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgb(201 242 122 / 16%);
+  border-left: 3px solid rgb(201 242 122 / 55%);
+  border-radius: 0.65rem;
+  background: rgb(201 242 122 / 4%);
+  color: #cad6c1;
+  line-height: 1.75;
+}
+
+.account-delete-form {
   border-color: rgb(255 177 185 / 24%);
   background:
           linear-gradient(135deg, rgb(255 177 185 / 4%), transparent 65%),
@@ -998,6 +1024,7 @@ body:has(.athlete-dashboard) .app-header {
   line-height: 1.75;
 }
 
+.account-password-form fieldset,
 .account-delete-form fieldset {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1007,21 +1034,25 @@ body:has(.athlete-dashboard) .app-header {
   background: rgb(0 0 0 / 10%);
 }
 
+.account-password-form fieldset p,
 .account-delete-form fieldset p {
   margin: 0;
 }
 
+.account-password-form input[readonly]:not(:disabled),
 .account-delete-form input[readonly]:not(:disabled) {
   background: rgb(255 255 255 / 3%);
   color: var(--color-muted);
   cursor: default;
 }
 
+.account-password-form > button,
 .account-delete-form > button {
   min-width: 11rem;
   justify-self: start;
 }
 
+.account-password-form > [role],
 .account-delete-form > [role] {
   margin: 0;
 }
@@ -2247,10 +2278,12 @@ body:has(.athlete-dashboard) .app-header {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .account-password-form fieldset,
   .account-delete-form fieldset {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .account-password-form > button,
   .account-delete-form > .danger-button {
     width: 100%;
     justify-self: stretch;
@@ -2347,6 +2380,7 @@ body:has(.athlete-dashboard) .app-header {
   .weekly-detail-card,
   .weekly-metric-chart,
   .today-workout-card,
+  .account-password-form,
   .account-delete-form,
   .profile-setup {
     padding: 1.1rem;
