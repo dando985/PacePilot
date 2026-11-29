@@ -5,9 +5,27 @@ const API_BASE_URL = '/api';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'TRACE']);
 
-type ApiRequestOptions = Omit<RequestInit, 'body' | 'credentials'> & {body?: unknown};
+const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
+
+type ApiRequestOptions = Omit<RequestInit, 'body' | 'credentials'> & {body?: unknown; authRequired?: boolean;};
 
 type CsrfToken = {headerName: string; token: string};
+
+type ApiSession = {
+    accountId: string;
+    expired: boolean;
+};
+
+type RequestContext = {
+    authRequired: boolean;
+    session: ApiSession | null;
+    signal?: AbortSignal | null;
+};
+
+type SessionExpiryListener = (accountId: string) => void;
+
+const sessionExpiryListeners = new Set<SessionExpiryListener>();
+let currentSession: ApiSession | null = null;
 
 
 export class ApiError extends Error {
@@ -20,9 +38,27 @@ export class ApiError extends Error {
     }
 }
 
+export function setApiSession(accountId: string | null): void {
+    if (accountId === null) {
+        currentSession = null;}
+    else if (currentSession === null || currentSession.accountId !== accountId || currentSession.expired) {
+        currentSession = {accountId, expired: false};
+    }
+}
+
+export function subscribeToSessionExpiry(listener: SessionExpiryListener): () => void {
+    sessionExpiryListeners.add(listener);
+
+    return () => {sessionExpiryListeners.delete(listener);};
+}
+
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
     // Destructure the options to separate the body and headers (renamed to providedHeaders) from other request options.
-    const {body, headers: providedHeaders, ...requestOptions} = options;
+    const {body, headers: providedHeaders, authRequired = true, ...requestOptions} = options;
+
+    const context: RequestContext = {authRequired, session: currentSession, signal: requestOptions.signal};
+
+    ensureActiveRequest(context);
     const method = (requestOptions.method ?? 'GET').toUpperCase();
     const headers = new Headers(providedHeaders);
 
@@ -47,9 +83,11 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     }
 
     if (!SAFE_METHODS.has(method)) {
-        const csrf = await getCsrfToken(requestOptions.signal);
+        const csrf = await getCsrfToken(context);
         headers.set(csrf.headerName, csrf.token);
     }
+
+    ensureActiveRequest(context);
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
         ...requestOptions,
@@ -59,30 +97,38 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
         body: requestBody,
     });
 
+    ensureCurrentRequest(context);
+
     if (!response.ok) {
-        throw new ApiError(response.status, await readErrorMessage(response));
+        throw await createApiError(response, context);
     }
 
     if (response.status === 204) {
         return undefined as T;
     }
 
-    return response.json() as Promise<T>;
+    const data: T = await response.json();
+    ensureCurrentRequest(context);
+
+    return data;
 }
 
-async function getCsrfToken(signal: AbortSignal | null = null): Promise<CsrfToken> {
+async function getCsrfToken(context: RequestContext): Promise<CsrfToken> {
     const response = await fetch(`${API_BASE_URL}/auth/csrf`, {
         credentials: 'same-origin',     // lets browser send the session cookie through existing /api proxy
         cache: 'no-store',
-        signal,
+        signal: context.signal,
         headers: {Accept: 'application/json'}
     });
 
+    ensureCurrentRequest(context);
+
     if (!response.ok) {
-        throw new ApiError(response.status, await readErrorMessage(response));
+        throw await createApiError(response, context);
     }
 
     const data: unknown = await response.json();
+    ensureCurrentRequest(context);
 
     if (!isRecord(data)
         || typeof data.headerName !== 'string'
@@ -93,6 +139,80 @@ async function getCsrfToken(signal: AbortSignal | null = null): Promise<CsrfToke
     }
 
     return {headerName: data.headerName, token: data.token};
+}
+
+async function createApiError(response: Response, context: RequestContext): Promise<ApiError> {
+    const message = await readErrorMessage(response);
+    ensureCurrentRequest(context);
+
+    if (context.authRequired) {
+        const expired = context.session?.expired === true || response.status === 401
+            || (response.status === 403 && await hasSessionExpired(context));
+
+        ensureCurrentRequest(context);
+
+        if (expired || context.session?.expired) {
+            notifySessionExpiry(context.session);
+
+            return new ApiError(401, SESSION_EXPIRED_MESSAGE);
+        }
+    }
+
+    return new ApiError(response.status, message);
+}
+
+async function hasSessionExpired(context: RequestContext): Promise<boolean> {
+    let response: Response;
+
+    try {
+        response = await fetch(`${API_BASE_URL}/auth/me`, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            signal: context.signal,
+            headers: {Accept: 'application/json'},
+        });
+    } catch (error: unknown) {
+        ensureCurrentRequest(context);
+
+        if (error instanceof Error && error.name === 'AbortError') {
+            throw error;
+        }
+
+        return false;
+    }
+
+    ensureCurrentRequest(context);
+
+    return response.status === 401;
+}
+
+function ensureCurrentRequest(context: RequestContext): void {
+    context.signal?.throwIfAborted();
+
+    if (context.authRequired && context.session !== currentSession) {
+        throw new DOMException('The session changed before the request completed.', 'AbortError');
+    }
+}
+
+function ensureActiveRequest(context: RequestContext): void {
+    ensureCurrentRequest(context);
+
+    if (context.authRequired && context.session?.expired) {
+        throw new ApiError(401, SESSION_EXPIRED_MESSAGE);
+    }
+}
+
+function notifySessionExpiry(session: ApiSession | null): void {
+    if (session === null || session !== currentSession || session.expired) {
+        return;
+    }
+
+    // Let an in-flight password change or deletion finish before auth state clears.
+    session.expired = true;
+
+    for (const listener of [...sessionExpiryListeners]) {
+        listener(session.accountId);
+    }
 }
 
 async function readErrorMessage(response: Response): Promise<string> {
