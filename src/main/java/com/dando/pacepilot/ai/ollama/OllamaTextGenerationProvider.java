@@ -11,6 +11,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 
+// generates readable text to answer questions from the user
 public class OllamaTextGenerationProvider implements TextGenerationProvider {
 
     private final RestClient restClient;
