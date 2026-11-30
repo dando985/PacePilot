@@ -1,23 +1,23 @@
 import {useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
-import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../features/trainingplan/api/trainingPlans.ts';
-import {deleteWorkoutLog, getWorkoutLogs} from '../features/workoutlog/api/workoutLogs.ts';
-import {ApiError} from '../shared/api/client.ts';
+import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../../features/trainingplan/api/trainingPlans.ts';
+import {deleteWorkoutLog, getWorkoutLogs} from '../../features/workoutlog/api/workoutLogs.ts';
+import {ApiError} from '../../shared/api/client.ts';
 
-import CreateWorkoutLogForm from '../features/workoutlog/components/CreateWorkoutLogForm.tsx';
-import EditWorkoutLogForm from '../features/workoutlog/components/EditWorkoutLogForm.tsx';
-import GenerateTrainingPlanForm from '../features/trainingplan/components/GenerateTrainingPlanForm.tsx';
-import RenameTrainingPlanForm from '../features/trainingplan/components/RenameTrainingPlanForm.tsx';
-import TodayWorkoutCard from './TodayWorkoutCard.tsx';
-import TrainingAssistantPanel from '../features/assistant/components/TrainingAssistantPanel.tsx';
-import TrainingPlanProgressSummary from '../features/trainingplan/components/TrainingPlanProgressSummary.tsx';
-import WeeklyTrainingOverview from './WeeklyTrainingOverview';
+import CreateWorkoutLogForm from '../../features/workoutlog/components/CreateWorkoutLogForm.tsx';
+import EditWorkoutLogForm from '../../features/workoutlog/components/EditWorkoutLogForm.tsx';
+import GenerateTrainingPlanForm from '../../features/trainingplan/components/GenerateTrainingPlanForm.tsx';
+import RenameTrainingPlanForm from '../../features/trainingplan/components/RenameTrainingPlanForm.tsx';
+import TodayWorkoutCard from '../../features/dashboard/components/TodayWorkoutCard.tsx';
+import TrainingAssistantPanel from '../../features/assistant/components/TrainingAssistantPanel.tsx';
+import TrainingPlanProgressSummary from '../../features/trainingplan/components/TrainingPlanProgressSummary.tsx';
+import WeeklyTrainingOverview from '../../features/dashboard/components/WeeklyTrainingOverview.tsx';
 
-import type {WorkoutLog} from '../features/workoutlog/types';
-import type {GoalType, TrainingPlan} from '../features/trainingplan/types';
-import type {DistanceUnit} from '../shared/types/units';
-import type {DashboardView} from '../app/components/AppSidebar.tsx';
+import type {WorkoutLog} from '../../features/workoutlog/types.ts';
+import type {GoalType, TrainingPlan} from '../../features/trainingplan/types.ts';
+import type {DistanceUnit} from '../../shared/types/units.ts';
+import type {DashboardView} from './AppSidebar.tsx';
 
 type PlanState =
     | {
