@@ -1,6 +1,7 @@
 import {calculateTrainingPlanProgress} from '../utils/trainingPlanProgress';
 
-import type {TrainingPlan, WorkoutLog} from '../api/types';
+import type {WorkoutLog} from '../api/types';
+import type {TrainingPlan} from '../features/trainingplan/types';
 
 export default function TrainingPlanProgressSummary(props: {plan: TrainingPlan; logs: WorkoutLog[]}) {
     const progress = calculateTrainingPlanProgress(props.plan, props.logs);

@@ -1,7 +1,7 @@
 import {apiRequest} from '../shared/api/client.ts';
 
 import type {CreateTrainingPlanRequest, GenerateTrainingPlanRequest, RenameTrainingPlanRequest, TrainingPlan,
-UpdateTrainingPlanArchiveRequest} from './types';
+UpdateTrainingPlanArchiveRequest} from '../features/trainingplan/types';
 
 export function getTrainingPlan(planId: string, signal: AbortSignal | null = null): Promise<TrainingPlan> {
     return apiRequest<TrainingPlan>(`/training-plans/${encodeURIComponent(planId)}`, {signal});

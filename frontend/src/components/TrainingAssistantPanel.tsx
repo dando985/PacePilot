@@ -3,7 +3,8 @@ import {useEffect, useId, useRef, useState} from 'react';
 import {askTrainingAssistant} from '../api/assistant';
 import {ApiError} from '../shared/api/client.ts';
 
-import type {AskTrainingAssistantRequest, TrainingAnswer, TrainingPlan} from '../api/types';
+import type {AskTrainingAssistantRequest, TrainingAnswer} from '../api/types';
+import type {TrainingPlan} from '../features/trainingplan/types';
 
 const MAX_QUESTION_LENGTH = 500;
 

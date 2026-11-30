@@ -2,7 +2,8 @@ import {useEffect, useId, useState} from 'react';
 
 import {getTodayDate} from '../utils/weeklyTrainingMetrics';
 
-import type {TrainingPlan, WorkoutLog, WorkoutType} from '../api/types';
+import type {WorkoutLog} from '../api/types';
+import type {TrainingPlan, WorkoutType} from '../features/trainingplan/types';
 
 const workoutTypeLabels: Record<WorkoutType, string> = {
     REST: 'Rest day',
