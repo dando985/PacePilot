@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClientException;
 import java.util.List;
 import java.util.Map;
 
+// generates structured JSON response to generate training plans
 public class OllamaStructuredGenerationProvider implements StructuredGenerationProvider {
 
     private final RestClient restClient;
