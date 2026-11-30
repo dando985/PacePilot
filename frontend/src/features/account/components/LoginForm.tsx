@@ -1,9 +1,9 @@
 import {useRef, useState} from 'react';
 
-import {getCurrentAccount, login} from '../features/account/api/auth.ts';
-import {ApiError} from '../shared/api/client.ts';
+import {getCurrentAccount, login} from '../api/auth.ts';
+import {ApiError} from '../../../shared/api/client.ts';
 
-import type {UserAccount} from '../features/account/types';
+import type {UserAccount} from '../types.ts';
 
 type SubmissionState =
     | {status: 'idle'}

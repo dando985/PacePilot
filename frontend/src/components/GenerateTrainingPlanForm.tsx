@@ -3,7 +3,8 @@ import {useRef, useState} from 'react';
 import {generateTrainingPlan} from '../api/trainingPlans';
 import {ApiError} from '../shared/api/client.ts';
 
-import type {DistanceUnit, GenerateTrainingPlanRequest, GoalType, TrainingPlan,} from '../api/types';
+import type {GenerateTrainingPlanRequest, GoalType, TrainingPlan,} from '../api/types';
+import type {DistanceUnit} from '../shared/types/units';
 
 interface Option<T extends string> {
     value: T;

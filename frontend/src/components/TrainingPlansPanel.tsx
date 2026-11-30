@@ -14,7 +14,8 @@ import TrainingAssistantPanel from './TrainingAssistantPanel';
 import TrainingPlanProgressSummary from './TrainingPlanProgressSummary';
 import WeeklyTrainingOverview from './WeeklyTrainingOverview';
 
-import type {DistanceUnit, GoalType, TrainingPlan, WorkoutLog} from '../api/types';
+import type {GoalType, TrainingPlan, WorkoutLog} from '../api/types';
+import type {DistanceUnit} from '../shared/types/units';
 import type {DashboardView} from '../app/components/AppSidebar.tsx';
 
 type PlanState =

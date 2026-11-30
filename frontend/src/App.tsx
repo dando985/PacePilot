@@ -8,9 +8,9 @@ import {ApiError, setApiSession, subscribeToSessionExpiry} from './shared/api/cl
 import AppSidebar from './app/components/AppSidebar.tsx';
 import CreateAthleteProfileForm from './components/CreateAthleteProfileForm';
 import EditAthleteProfileForm from './components/EditAthleteProfileForm';
-import LoginForm from './components/LoginForm';
-import RegisterForm from './components/RegisterForm';
-import SettingsPanel from './components/SettingsPanel';
+import LoginForm from './features/account/components/LoginForm.tsx';
+import RegisterForm from './features/account/components/RegisterForm.tsx';
+import SettingsPanel from './features/account/components/SettingsPanel.tsx';
 import TrainingPlansPanel from './components/TrainingPlansPanel';
 
 import type {AthleteProfile, ExperienceLevel, Gender} from './api/types';

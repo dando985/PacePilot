@@ -1,6 +1,6 @@
 import {useId, useRef, useState} from 'react';
 
-import {ApiError} from '../shared/api/client.ts';
+import {ApiError} from '../../../shared/api/client.ts';
 
 function isPasswordTooLong(password: string): boolean {
     return password.length > 72 || new TextEncoder().encode(password).length > 72;

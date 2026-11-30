@@ -1,4 +1,5 @@
-import type {DistanceUnit, TrainingPlan, WorkoutLog} from '../api/types';
+import type {TrainingPlan, WorkoutLog} from '../api/types';
+import type {DistanceUnit} from '../shared/types/units';
 
 const KILOMETERS_PER_MILE = 1.609344;
 

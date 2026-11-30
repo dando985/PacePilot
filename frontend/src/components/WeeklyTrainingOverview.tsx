@@ -4,7 +4,8 @@ import WeeklyMetricChart from './WeeklyMetricChart';
 
 import {addDays, calculateWeeklyTrainingMetrics, formatPace, getWeekStart} from '../utils/weeklyTrainingMetrics';
 
-import type {DistanceUnit, TrainingPlan, WorkoutLog} from '../api/types';
+import type {TrainingPlan, WorkoutLog} from '../api/types';
+import type {DistanceUnit} from '../shared/types/units';
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
     month: 'short',
