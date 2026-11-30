@@ -1,22 +1,22 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
-import {changePassword, deleteAccount, getCurrentAccount, logout} from './features/account/api/auth.ts';
-import {getCurrentAthleteProfile} from './features/athlete/api/athletes.ts';
-import {ApiError, setApiSession, subscribeToSessionExpiry} from './shared/api/client.ts';
+import {changePassword, deleteAccount, getCurrentAccount, logout} from '../features/account/api/auth.ts';
+import {getCurrentAthleteProfile} from '../features/athlete/api/athletes.ts';
+import {ApiError, setApiSession, subscribeToSessionExpiry} from '../shared/api/client.ts';
 
-import AppSidebar from './app/components/AppSidebar.tsx';
-import CreateAthleteProfileForm from './features/athlete/components/CreateAthleteProfileForm.tsx';
-import EditAthleteProfileForm from './features/athlete/components/EditAthleteProfileForm.tsx';
-import LoginForm from './features/account/components/LoginForm.tsx';
-import RegisterForm from './features/account/components/RegisterForm.tsx';
-import SettingsPanel from './features/account/components/SettingsPanel.tsx';
-import TrainingPlansPanel from './app/components/TrainingPlansPanel.tsx';
+import AppSidebar from './components/AppSidebar.tsx';
+import CreateAthleteProfileForm from '../features/athlete/components/CreateAthleteProfileForm.tsx';
+import EditAthleteProfileForm from '../features/athlete/components/EditAthleteProfileForm.tsx';
+import LoginForm from '../features/account/components/LoginForm.tsx';
+import RegisterForm from '../features/account/components/RegisterForm.tsx';
+import SettingsPanel from '../features/account/components/SettingsPanel.tsx';
+import TrainingPlansPanel from './components/TrainingPlansPanel.tsx';
 
-import type {AthleteProfile, ExperienceLevel, Gender} from './features/athlete/types';
-import type {UserAccount} from './features/account/types';
+import type {AthleteProfile, ExperienceLevel, Gender} from '../features/athlete/types.ts';
+import type {UserAccount} from '../features/account/types.ts';
 
-import type {DashboardView} from './app/components/AppSidebar.tsx';
+import type {DashboardView} from './components/AppSidebar.tsx';
 
 import './App.css';
 
