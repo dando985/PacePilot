@@ -1,4 +1,4 @@
-package com.dando.pacepilot.dto;
+package com.dando.pacepilot.health.api;
 
 public record HealthResponse(
         String status,

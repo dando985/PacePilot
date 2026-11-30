@@ -1,6 +1,5 @@
-package com.dando.pacepilot.controller;
+package com.dando.pacepilot.health.api;
 
-import com.dando.pacepilot.dto.HealthResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
