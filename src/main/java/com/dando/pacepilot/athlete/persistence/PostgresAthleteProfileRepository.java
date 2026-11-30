@@ -1,7 +1,6 @@
 package com.dando.pacepilot.athlete.persistence;
 
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
-import com.dando.pacepilot.athlete.repository.AthleteProfileRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;

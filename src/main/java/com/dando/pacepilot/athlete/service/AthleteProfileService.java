@@ -5,7 +5,7 @@ import com.dando.pacepilot.athlete.api.CreateAthleteProfileRequest;
 import com.dando.pacepilot.athlete.api.UpdateAthleteProfileRequest;
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
 import com.dando.pacepilot.athlete.exception.AthleteProfileNotFoundException;
-import com.dando.pacepilot.athlete.repository.AthleteProfileRepository;
+import com.dando.pacepilot.athlete.persistence.AthleteProfileRepository;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;

@@ -1,4 +1,4 @@
-package com.dando.pacepilot.athlete.repository;
+package com.dando.pacepilot.athlete.persistence;
 
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
 
