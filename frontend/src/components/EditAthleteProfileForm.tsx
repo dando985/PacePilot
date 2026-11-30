@@ -3,7 +3,7 @@ import {useRef, useState} from 'react';
 import {updateAthleteProfile} from '../api/athletes';
 import {ApiError} from '../shared/api/client.ts';
 
-import type {AthleteProfile, ExperienceLevel, Gender, UpdateAthleteProfileRequest} from '../api/types';
+import type {AthleteProfile, ExperienceLevel, Gender, UpdateAthleteProfileRequest} from '../features/athlete/types';;
 import type {WeightUnit} from '../shared/types/units';
 
 interface Option<T extends string> {

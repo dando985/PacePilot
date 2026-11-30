@@ -13,7 +13,7 @@ import RegisterForm from './features/account/components/RegisterForm.tsx';
 import SettingsPanel from './features/account/components/SettingsPanel.tsx';
 import TrainingPlansPanel from './components/TrainingPlansPanel';
 
-import type {AthleteProfile, ExperienceLevel, Gender} from './api/types';
+import type {AthleteProfile, ExperienceLevel, Gender} from './features/athlete/types';
 import type {UserAccount} from './features/account/types';
 
 import type {DashboardView} from './app/components/AppSidebar.tsx';
