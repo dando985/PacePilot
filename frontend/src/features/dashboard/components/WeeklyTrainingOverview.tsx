@@ -1,12 +1,12 @@
 import {useId, useMemo, useState} from 'react';
 
-import WeeklyMetricChart from './WeeklyMetricChart';
+import WeeklyMetricChart from './WeeklyMetricChart.tsx';
 
-import {addDays, calculateWeeklyTrainingMetrics, formatPace, getWeekStart} from '../features/dashboard/utils/weeklyTrainingMetrics.ts';
+import {addDays, calculateWeeklyTrainingMetrics, formatPace, getWeekStart} from '../utils/weeklyTrainingMetrics.ts';
 
-import type {WorkoutLog} from '../features/workoutlog/types';
-import type {TrainingPlan} from '../features/trainingplan/types';
-import type {DistanceUnit} from '../shared/types/units';
+import type {WorkoutLog} from '../../workoutlog/types.ts';
+import type {TrainingPlan} from '../../trainingplan/types.ts';
+import type {DistanceUnit} from '../../../shared/types/units.ts';
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
     month: 'short',

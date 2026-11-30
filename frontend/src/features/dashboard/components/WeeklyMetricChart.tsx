@@ -10,12 +10,12 @@ import {
     YAxis,
 } from 'recharts';
 
-import {formatPace} from '../features/dashboard/utils/weeklyTrainingMetrics.ts';
+import {formatPace} from '../utils/weeklyTrainingMetrics.ts';
 
 import type {
     WeeklyMetric,
     WeeklyTrainingMetrics,
-} from '../features/dashboard/utils/weeklyTrainingMetrics.ts';
+} from '../utils/weeklyTrainingMetrics.ts';
 
 const metricOptions: {value: WeeklyMetric; label: string}[] = [
     {value: 'distance', label: 'Recorded distance'},
