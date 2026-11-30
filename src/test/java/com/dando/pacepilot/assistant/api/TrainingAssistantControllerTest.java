@@ -2,7 +2,7 @@ package com.dando.pacepilot.assistant.api;
 
 import com.dando.pacepilot.assistant.domain.TrainingAnswer;
 import com.dando.pacepilot.assistant.domain.TrainingAnswerSource;
-import com.dando.pacepilot.assistant.TrainingAssistantService;
+import com.dando.pacepilot.assistant.service.TrainingAssistantService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

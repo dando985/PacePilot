@@ -1,5 +1,6 @@
-package com.dando.pacepilot.assistant;
+package com.dando.pacepilot.assistant.service;
 
+import com.dando.pacepilot.assistant.TrainingAssistantPromptBuilder;
 import com.dando.pacepilot.assistant.domain.TrainingAnswer;
 import com.dando.pacepilot.assistant.domain.TrainingAnswerSource;
 import com.dando.pacepilot.athlete.domain.AthleteProfile;

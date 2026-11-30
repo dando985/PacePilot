@@ -1,7 +1,7 @@
 package com.dando.pacepilot.assistant.api;
 
 import com.dando.pacepilot.assistant.domain.TrainingAnswer;
-import com.dando.pacepilot.assistant.TrainingAssistantService;
+import com.dando.pacepilot.assistant.service.TrainingAssistantService;
 import com.dando.pacepilot.embedding.EmbeddingException;
 import com.dando.pacepilot.generation.TextGenerationException;
 import jakarta.validation.Valid;
