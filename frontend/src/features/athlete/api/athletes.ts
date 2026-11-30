@@ -1,6 +1,6 @@
-import {ApiError, apiRequest} from '../shared/api/client.ts';
+import {ApiError, apiRequest} from '../../../shared/api/client.ts';
 
-import type {AthleteProfile, CreateAthleteProfileRequest, UpdateAthleteProfileRequest} from '../features/athlete/types';
+import type {AthleteProfile, CreateAthleteProfileRequest, UpdateAthleteProfileRequest} from '../types.ts';
 
 export async function getCurrentAthleteProfile(signal: AbortSignal | null = null): Promise<AthleteProfile | null> {
     try {

@@ -2,12 +2,12 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
 import {changePassword, deleteAccount, getCurrentAccount, logout} from './features/account/api/auth.ts';
-import {getCurrentAthleteProfile} from './api/athletes';
+import {getCurrentAthleteProfile} from './features/athlete/api/athletes.ts';
 import {ApiError, setApiSession, subscribeToSessionExpiry} from './shared/api/client.ts';
 
 import AppSidebar from './app/components/AppSidebar.tsx';
-import CreateAthleteProfileForm from './components/CreateAthleteProfileForm';
-import EditAthleteProfileForm from './components/EditAthleteProfileForm';
+import CreateAthleteProfileForm from './features/athlete/components/CreateAthleteProfileForm.tsx';
+import EditAthleteProfileForm from './features/athlete/components/EditAthleteProfileForm.tsx';
 import LoginForm from './features/account/components/LoginForm.tsx';
 import RegisterForm from './features/account/components/RegisterForm.tsx';
 import SettingsPanel from './features/account/components/SettingsPanel.tsx';
