@@ -11,7 +11,7 @@ import EditAthleteProfileForm from './features/athlete/components/EditAthletePro
 import LoginForm from './features/account/components/LoginForm.tsx';
 import RegisterForm from './features/account/components/RegisterForm.tsx';
 import SettingsPanel from './features/account/components/SettingsPanel.tsx';
-import TrainingPlansPanel from './components/TrainingPlansPanel';
+import TrainingPlansPanel from './app/components/TrainingPlansPanel.tsx';
 
 import type {AthleteProfile, ExperienceLevel, Gender} from './features/athlete/types';
 import type {UserAccount} from './features/account/types';
