@@ -1,13 +1,9 @@
-package com.dando.pacepilot.config;
+package com.dando.pacepilot.ai.ollama;
 
 import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
-import com.dando.pacepilot.ai.ollama.OllamaEmbeddingProvider;
 import com.dando.pacepilot.ai.generation.TextGenerationProvider;
-import com.dando.pacepilot.ai.ollama.OllamaTextGenerationProvider;
-import com.dando.pacepilot.ai.ollama.OllamaProperties;
 import com.dando.pacepilot.ai.generation.StructuredGenerationProperties;
 import com.dando.pacepilot.ai.generation.StructuredGenerationProvider;
-import com.dando.pacepilot.ai.ollama.OllamaStructuredGenerationProvider;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
