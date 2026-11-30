@@ -1,4 +1,4 @@
-package com.dando.pacepilot.retrieval;
+package com.dando.pacepilot.ai.retrieval;
 
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
 

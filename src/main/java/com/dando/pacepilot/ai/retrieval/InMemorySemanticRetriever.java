@@ -1,4 +1,4 @@
-package com.dando.pacepilot.retrieval;
+package com.dando.pacepilot.ai.retrieval;
 
 import com.dando.pacepilot.ai.embedding.EmbeddedTrainingChunk;
 import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
@@ -33,10 +33,10 @@ public class InMemorySemanticRetriever implements SemanticRetriever {
     public List<SemanticSearchResult> search(String query, int limit) {
         validateSearch(query, limit);
 
-        // Calculate vector embedding for query
+        // calculate vector embedding for query
         double[] queryEmbedding = embeddingProvider.createEmbedding(query);
 
-        // Calculate vector embeddings from documents
+        // calculate vector embeddings from documents
         List<EmbeddedTrainingChunk> index = semanticIndexService.getOrCreateIndex();
 
         // calculate cosine similarity score for each document chunk and return list sorted from high to low with specified search limit

@@ -2,7 +2,7 @@ package com.dando.pacepilot.assistant.service;
 
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
-import com.dando.pacepilot.retrieval.SemanticSearchResult;
+import com.dando.pacepilot.ai.retrieval.SemanticSearchResult;
 import com.dando.pacepilot.shared.domain.DistanceUnit;
 import com.dando.pacepilot.trainingplan.domain.PlannedWorkout;
 import com.dando.pacepilot.trainingplan.domain.TrainingPlan;

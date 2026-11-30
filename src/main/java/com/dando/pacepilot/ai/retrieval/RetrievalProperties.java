@@ -1,4 +1,4 @@
-package com.dando.pacepilot.retrieval;
+package com.dando.pacepilot.ai.retrieval;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;

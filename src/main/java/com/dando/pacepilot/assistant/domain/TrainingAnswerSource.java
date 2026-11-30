@@ -1,7 +1,7 @@
 package com.dando.pacepilot.assistant.domain;
 
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
-import com.dando.pacepilot.retrieval.SemanticSearchResult;
+import com.dando.pacepilot.ai.retrieval.SemanticSearchResult;
 
 public record TrainingAnswerSource(
         int citationNumber,

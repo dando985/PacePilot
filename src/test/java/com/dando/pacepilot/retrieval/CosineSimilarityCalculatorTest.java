@@ -1,5 +1,6 @@
 package com.dando.pacepilot.retrieval;
 
+import com.dando.pacepilot.ai.retrieval.CosineSimilarityCalculator;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
