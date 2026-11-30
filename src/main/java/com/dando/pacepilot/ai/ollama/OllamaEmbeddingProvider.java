@@ -1,4 +1,4 @@
-package com.dando.pacepilot.ai.embedding.ollama;
+package com.dando.pacepilot.ai.ollama;
 
 import com.dando.pacepilot.ai.embedding.exception.EmbeddingException;
 import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
