@@ -1,6 +1,6 @@
-import {apiRequest} from '../shared/api/client.ts';
+import {apiRequest} from '../../../shared/api/client.ts';
 
-import type {CreateWorkoutLogRequest, WorkoutLog, UpdateWorkoutLogRequest} from '../features/workoutlog/types';
+import type {CreateWorkoutLogRequest, WorkoutLog, UpdateWorkoutLogRequest} from '../types.ts';
 
 export function getWorkoutLog(logId: string, signal: AbortSignal | null = null): Promise<WorkoutLog> {
     return apiRequest<WorkoutLog>(`/workout-logs/${encodeURIComponent(logId)}`, {signal});

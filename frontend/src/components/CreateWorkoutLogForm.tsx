@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 
-import {createWorkoutLog} from '../api/workoutLogs';
+import {createWorkoutLog} from '../features/workoutlog/api/workoutLogs.ts';
 import {ApiError} from '../shared/api/client.ts';
 
 import type {CreateWorkoutLogRequest, WorkoutLog} from '../features/workoutlog/types';
