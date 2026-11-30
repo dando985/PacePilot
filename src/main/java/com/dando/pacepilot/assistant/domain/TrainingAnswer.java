@@ -1,4 +1,4 @@
-package com.dando.pacepilot.assistant;
+package com.dando.pacepilot.assistant.domain;
 
 import java.util.List;
 import java.util.Objects;

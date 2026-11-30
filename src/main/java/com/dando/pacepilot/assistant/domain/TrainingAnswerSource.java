@@ -1,4 +1,4 @@
-package com.dando.pacepilot.assistant;
+package com.dando.pacepilot.assistant.domain;
 
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
 import com.dando.pacepilot.retrieval.SemanticSearchResult;

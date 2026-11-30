@@ -1,5 +1,7 @@
 package com.dando.pacepilot.assistant;
 
+import com.dando.pacepilot.assistant.domain.TrainingAnswer;
+import com.dando.pacepilot.assistant.domain.TrainingAnswerSource;
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
 import com.dando.pacepilot.athlete.service.AthleteProfileService;
 import com.dando.pacepilot.generation.TextGenerationProvider;
