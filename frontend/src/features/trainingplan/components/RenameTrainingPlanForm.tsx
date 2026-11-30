@@ -1,9 +1,9 @@
 import {useRef, useState} from 'react';
 
-import {renameTrainingPlan} from '../features/trainingplan/api/trainingPlans.ts';
-import {ApiError} from '../shared/api/client.ts';
+import {renameTrainingPlan} from '../api/trainingPlans.ts';
+import {ApiError} from '../../../shared/api/client.ts';
 
-import type {RenameTrainingPlanRequest, TrainingPlan} from '../features/trainingplan/types';
+import type {RenameTrainingPlanRequest, TrainingPlan} from '../types.ts';
 
 type SubmissionState =
     | {status: 'idle'}

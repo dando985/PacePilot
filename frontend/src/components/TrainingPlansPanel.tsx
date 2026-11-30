@@ -7,11 +7,11 @@ import {ApiError} from '../shared/api/client.ts';
 
 import CreateWorkoutLogForm from './CreateWorkoutLogForm';
 import EditWorkoutLogForm from './EditWorkoutLogForm';
-import GenerateTrainingPlanForm from './GenerateTrainingPlanForm';
-import RenameTrainingPlanForm from './RenameTrainingPlanForm';
+import GenerateTrainingPlanForm from '../features/trainingplan/components/GenerateTrainingPlanForm.tsx';
+import RenameTrainingPlanForm from '../features/trainingplan/components/RenameTrainingPlanForm.tsx';
 import TodayWorkoutCard from './TodayWorkoutCard';
 import TrainingAssistantPanel from './TrainingAssistantPanel';
-import TrainingPlanProgressSummary from './TrainingPlanProgressSummary';
+import TrainingPlanProgressSummary from '../features/trainingplan/components/TrainingPlanProgressSummary.tsx';
 import WeeklyTrainingOverview from './WeeklyTrainingOverview';
 
 import type {WorkoutLog} from '../api/types';

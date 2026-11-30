@@ -1,10 +1,10 @@
 import {useRef, useState} from 'react';
 
-import {generateTrainingPlan} from '../features/trainingplan/api/trainingPlans.ts';
-import {ApiError} from '../shared/api/client.ts';
+import {generateTrainingPlan} from '../api/trainingPlans.ts';
+import {ApiError} from '../../../shared/api/client.ts';
 
-import type {GenerateTrainingPlanRequest, GoalType, TrainingPlan,} from '../features/trainingplan/types';
-import type {DistanceUnit} from '../shared/types/units';
+import type {GenerateTrainingPlanRequest, GoalType, TrainingPlan,} from '../types.ts';
+import type {DistanceUnit} from '../../../shared/types/units.ts';
 
 interface Option<T extends string> {
     value: T;
