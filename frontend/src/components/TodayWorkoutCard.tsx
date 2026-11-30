@@ -1,9 +1,9 @@
 import {useEffect, useId, useState} from 'react';
 
-import {getTodayDate} from '../utils/weeklyTrainingMetrics';
+import {getTodayDate} from '../utils/weeklyTrainingMetrics.ts';
 
-import type {WorkoutLog} from '../features/workoutlog/types';
-import type {TrainingPlan, WorkoutType} from '../features/trainingplan/types';
+import type {WorkoutLog} from '../features/workoutlog/types.ts';
+import type {TrainingPlan, WorkoutType} from '../features/trainingplan/types.ts';
 
 const workoutTypeLabels: Record<WorkoutType, string> = {
     REST: 'Rest day',

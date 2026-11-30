@@ -1,10 +1,10 @@
 import {useRef, useState} from 'react';
 
-import {createWorkoutLog} from '../features/workoutlog/api/workoutLogs.ts';
-import {ApiError} from '../shared/api/client.ts';
+import {updateWorkoutLog} from '../api/workoutLogs.ts';
+import {ApiError} from '../../../shared/api/client.ts';
 
-import type {CreateWorkoutLogRequest, WorkoutLog} from '../features/workoutlog/types';
-import type {DistanceUnit} from '../shared/types/units';
+import type {UpdateWorkoutLogRequest, WorkoutLog,} from '../types.ts';
+import type {DistanceUnit} from '../../../shared/types/units.ts';
 
 interface Option<T extends string> {
     value: T;
@@ -24,8 +24,15 @@ type SubmissionState =
 
 const MAX_INTEGER = 2_147_483_647;
 
-function isValidOptionalInteger(value: number | null, minimum: number): boolean {
-    return value === null || (Number.isInteger(value) && value >= minimum && value <= MAX_INTEGER);
+function isValidOptionalInteger(
+    value: number | null,
+    minimum: number
+): boolean {
+    return value === null || (
+        Number.isInteger(value)
+        && value >= minimum
+        && value <= MAX_INTEGER
+    );
 }
 
 function localToday(): string {
@@ -38,23 +45,30 @@ function localToday(): string {
     ].join('-');
 }
 
-export default function CreateWorkoutLogForm(props: {planId: string; workoutId: string; onCreated: (log: WorkoutLog) => void;}) {
+export default function EditWorkoutLogForm(
+    props: {
+        log: WorkoutLog;
+        onUpdated: (log: WorkoutLog) => void;
+        onCancel: () => void;
+    }
+) {
     const [submission, setSubmission] = useState<SubmissionState>({status: 'idle'});
     const pending = useRef(false);
     const saving = submission.status === 'saving';
-    const saved = submission.status === 'success';
 
     function showError(message: string) {
-        setSubmission({status: 'error', message: message});
+        setSubmission({status: 'error', message});
     }
 
     async function handleSubmit(form: HTMLFormElement) {
-        if (pending.current || saved || !form.reportValidity()) {
+        if (pending.current || !form.reportValidity()) {
             return;
         }
 
         const data = new FormData(form);
+
         const read = (name: string) => String(data.get(name) ?? '').trim();
+
         const readOptionalNumber = (name: string): number | null => {
             const value = read(name);
             return value === '' ? null : Number(value);
@@ -70,8 +84,7 @@ export default function CreateWorkoutLogForm(props: {planId: string; workoutId: 
         const caloriesBurnedKcal = readOptionalNumber('caloriesBurnedKcal');
         const averageHeartRateBpm = readOptionalNumber('averageHeartRateBpm');
 
-        const distanceUnit = distanceOptions.find(
-            (option) => option.value === unitText)?.value ?? null;
+        const distanceUnit = distanceOptions.find((option) => option.value === unitText)?.value ?? null;
 
         if (!completedDate) {
             showError('Enter a completion date.');
@@ -84,11 +97,8 @@ export default function CreateWorkoutLogForm(props: {planId: string; workoutId: 
         }
 
         if (actualDistance !== null && (
-            !Number.isFinite(actualDistance) || actualDistance <= 0
-        )) {
-            showError(
-                'Actual distance must be a finite number greater than zero.'
-            );
+            !Number.isFinite(actualDistance) || actualDistance <= 0)) {
+            showError('Actual distance must be a finite number greater than zero.');
             return;
         }
 
@@ -98,41 +108,31 @@ export default function CreateWorkoutLogForm(props: {planId: string; workoutId: 
         }
 
         if ((actualDistance !== null) !== (distanceUnit !== null)) {
-            showError(
-                'Provide both actual distance and its unit, or leave both blank.'
-            );
+            showError('Provide both actual distance and its unit, or leave both blank.');
             return;
         }
 
         if (!isValidOptionalInteger(actualDurationMinutes, 1)) {
-            showError(
-                'Actual duration must be a positive whole number within the supported range.'
-            );
+            showError('Actual duration must be a positive whole number within the supported range.');
             return;
         }
 
         if (!isValidOptionalInteger(stepCount, 0)) {
-            showError(
-                'Steps must be a non-negative whole number within the supported range.'
-            );
+            showError('Steps must be a non-negative whole number within the supported range.');
             return;
         }
 
         if (!isValidOptionalInteger(caloriesBurnedKcal, 0)) {
-            showError(
-                'Calories burned must be a non-negative whole number within the supported range.'
-            );
+            showError('Calories burned must be a non-negative whole number within the supported range.');
             return;
         }
 
         if (!isValidOptionalInteger(averageHeartRateBpm, 1)) {
-            showError(
-                'Average heart rate must be a positive whole number within the supported range.'
-            );
+            showError('Average heart rate must be a positive whole number within the supported range.');
             return;
         }
 
-        const request: CreateWorkoutLogRequest = {
+        const request: UpdateWorkoutLogRequest = {
             completedDate,
             actualDistance,
             distanceUnit,
@@ -149,11 +149,12 @@ export default function CreateWorkoutLogForm(props: {planId: string; workoutId: 
         let log: WorkoutLog;
 
         try {
-            log = await createWorkoutLog(props.planId, props.workoutId, request);
+            log = await updateWorkoutLog(props.log.id, request);
         } catch (error: unknown) {
-            showError(error instanceof ApiError
+            showError(
+                error instanceof ApiError
                     ? error.message
-                    : 'Unable to confirm the save. Refresh the training plans to check whether the workout was logged.'
+                    : 'Unable to confirm the update. Refresh training plans to check whether your changes were saved.'
             );
             return;
         } finally {
@@ -162,51 +163,57 @@ export default function CreateWorkoutLogForm(props: {planId: string; workoutId: 
 
         setSubmission({
             status: 'success',
-            message: 'Workout logged successfully.',
+            message: 'Workout log updated successfully.',
         });
 
-        props.onCreated(log);
+        props.onUpdated(log);
     }
 
     return (
-        <form className="workout-log-form" aria-busy={saving} onSubmit={(event) => {
+        <form className="workout-log-form" aria-label="Edit workout log" aria-busy={saving} onSubmit={(event) => {
                 event.preventDefault();void handleSubmit(event.currentTarget);
         }}
         >
-            <h6>Log workout</h6>
+            <h6>Edit workout log</h6>
 
-            <fieldset disabled={saving || saved}>
+            <fieldset disabled={saving}>
                 <legend>Completion details</legend>
 
                 <p>
                     <label>
                         Completion date
-                        <input name="completedDate" type="date" defaultValue={localToday()} max={localToday()} required/>
+                        <input name="completedDate" type="date" defaultValue={props.log.completedDate} max={localToday()}
+                               required
+                        />
                     </label>
                 </p>
 
                 <p>
                     <label>
                         Actual duration in minutes (optional)
-                        <input name="actualDurationMinutes" type="number" min={1} max={MAX_INTEGER} step={1}/>
+                        <input name="actualDurationMinutes" type="number" defaultValue={props.log.actualDurationMinutes ?? ''}
+                               min={1} max={MAX_INTEGER} step={1}
+                        />
                     </label>
                 </p>
             </fieldset>
 
-            <fieldset disabled={saving || saved}>
+            <fieldset disabled={saving}>
                 <legend>Distance</legend>
 
                 <p>
                     <label>
                         Actual distance (optional)
-                        <input name="actualDistance" type="number" min={0} step="any"/>
+                        <input name="actualDistance" type="number" defaultValue={props.log.actualDistance ?? ''} min={0}
+                               step="any"
+                        />
                     </label>
                 </p>
 
                 <p>
                     <label>
                         Distance unit
-                        <select name="distanceUnit" defaultValue="">
+                        <select name="distanceUnit" defaultValue={props.log.distanceUnit ?? ''}>
                             <option value="">Not provided</option>
 
                             {distanceOptions.map((option) => (
@@ -216,48 +223,64 @@ export default function CreateWorkoutLogForm(props: {planId: string; workoutId: 
                             ))}
                         </select>
                     </label>
+
+                    <small>
+                        To remove distance, clear the number and select Not provided.
+                    </small>
                 </p>
             </fieldset>
 
-            <fieldset disabled={saving || saved}>
+            <fieldset disabled={saving}>
                 <legend>Additional metrics (optional)</legend>
 
                 <p>
                     <label>
                         Steps
-                        <input name="stepCount" type="number" min={0} max={MAX_INTEGER} step={1}/>
+                        <input name="stepCount" type="number" defaultValue={props.log.stepCount ?? ''} min={0}
+                               max={MAX_INTEGER} step={1}
+                        />
                     </label>
                 </p>
 
                 <p>
                     <label>
                         Calories burned (kcal)
-                        <input name="caloriesBurnedKcal" type="number" min={0} max={MAX_INTEGER} step={1}/>
+                        <input name="caloriesBurnedKcal" type="number" defaultValue={props.log.caloriesBurnedKcal ?? ''}
+                               min={0} max={MAX_INTEGER} step={1}
+                        />
                     </label>
                 </p>
 
                 <p>
                     <label>
                         Average heart rate (bpm)
-                        <input name="averageHeartRateBpm" type="number" min={1} max={MAX_INTEGER} step={1}/>
+                        <input name="averageHeartRateBpm" type="number" defaultValue={props.log.averageHeartRateBpm ?? ''}
+                               min={1} max={MAX_INTEGER} step={1}
+                        />
                     </label>
                 </p>
             </fieldset>
 
-            <fieldset disabled={saving || saved}>
+            <fieldset disabled={saving}>
                 <legend>Notes (optional)</legend>
 
                 <p>
                     <label>
                         Workout notes
-                        <textarea name="notes" rows={3}/>
+                        <textarea name="notes" rows={3} defaultValue={props.log.notes ?? ''}/>
                     </label>
                 </p>
             </fieldset>
 
-            <button type="submit" disabled={saving || saved}>
-                {saving ? 'Saving...' : saved ? 'Workout logged' : 'Save workout log'}
-            </button>
+            <div className="workout-log-form-actions">
+                <button type="submit" disabled={saving}>
+                    {saving ? 'Saving...' : 'Save changes'}
+                </button>
+
+                <button type="button" onClick={props.onCancel} disabled={saving}>
+                    Cancel
+                </button>
+            </div>
 
             {submission.status === 'error' && (<p role="alert">{submission.message}</p>)}
 

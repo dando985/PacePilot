@@ -5,11 +5,11 @@ import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../
 import {deleteWorkoutLog, getWorkoutLogs} from '../features/workoutlog/api/workoutLogs.ts';
 import {ApiError} from '../shared/api/client.ts';
 
-import CreateWorkoutLogForm from './CreateWorkoutLogForm';
-import EditWorkoutLogForm from './EditWorkoutLogForm';
+import CreateWorkoutLogForm from '../features/workoutlog/components/CreateWorkoutLogForm.tsx';
+import EditWorkoutLogForm from '../features/workoutlog/components/EditWorkoutLogForm.tsx';
 import GenerateTrainingPlanForm from '../features/trainingplan/components/GenerateTrainingPlanForm.tsx';
 import RenameTrainingPlanForm from '../features/trainingplan/components/RenameTrainingPlanForm.tsx';
-import TodayWorkoutCard from './TodayWorkoutCard';
+import TodayWorkoutCard from './TodayWorkoutCard.tsx';
 import TrainingAssistantPanel from './TrainingAssistantPanel';
 import TrainingPlanProgressSummary from '../features/trainingplan/components/TrainingPlanProgressSummary.tsx';
 import WeeklyTrainingOverview from './WeeklyTrainingOverview';
