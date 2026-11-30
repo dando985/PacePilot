@@ -1,6 +1,6 @@
-import {ApiError, apiRequest, setApiSession} from './client';
+import {ApiError, apiRequest, setApiSession} from '../shared/api/client.ts';
 
-import type {LoginRequest, RegisterAccountRequest, UserAccount} from './types';
+import type {LoginRequest, RegisterAccountRequest, UserAccount} from '../features/account/types';
 
 let sessionChangeVersion = 0;
 

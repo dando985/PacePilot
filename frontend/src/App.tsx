@@ -3,9 +3,9 @@ import type {ReactNode} from 'react';
 
 import {changePassword, deleteAccount, getCurrentAccount, logout} from './api/auth';
 import {getCurrentAthleteProfile} from './api/athletes';
-import {ApiError, setApiSession, subscribeToSessionExpiry} from './api/client';
+import {ApiError, setApiSession, subscribeToSessionExpiry} from './shared/api/client.ts';
 
-import AppSidebar from './components/AppSidebar';
+import AppSidebar from './app/components/AppSidebar.tsx';
 import CreateAthleteProfileForm from './components/CreateAthleteProfileForm';
 import EditAthleteProfileForm from './components/EditAthleteProfileForm';
 import LoginForm from './components/LoginForm';
@@ -13,8 +13,10 @@ import RegisterForm from './components/RegisterForm';
 import SettingsPanel from './components/SettingsPanel';
 import TrainingPlansPanel from './components/TrainingPlansPanel';
 
-import type {AthleteProfile, ExperienceLevel, Gender, UserAccount} from './api/types';
-import type {DashboardView} from './components/AppSidebar';
+import type {AthleteProfile, ExperienceLevel, Gender} from './api/types';
+import type {UserAccount} from './features/account/types';
+
+import type {DashboardView} from './app/components/AppSidebar.tsx';
 
 import './App.css';
 
