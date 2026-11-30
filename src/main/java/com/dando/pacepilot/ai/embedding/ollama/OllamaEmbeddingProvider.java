@@ -1,7 +1,7 @@
-package com.dando.pacepilot.embedding.ollama;
+package com.dando.pacepilot.ai.embedding.ollama;
 
-import com.dando.pacepilot.embedding.EmbeddingException;
-import com.dando.pacepilot.embedding.EmbeddingProvider;
+import com.dando.pacepilot.ai.embedding.exception.EmbeddingException;
+import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;

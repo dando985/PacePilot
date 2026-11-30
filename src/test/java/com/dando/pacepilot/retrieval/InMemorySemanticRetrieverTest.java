@@ -1,8 +1,8 @@
 package com.dando.pacepilot.retrieval;
 
-import com.dando.pacepilot.embedding.EmbeddedTrainingChunk;
-import com.dando.pacepilot.embedding.EmbeddingProvider;
-import com.dando.pacepilot.embedding.SemanticIndexService;
+import com.dando.pacepilot.ai.embedding.EmbeddedTrainingChunk;
+import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
+import com.dando.pacepilot.ai.embedding.SemanticIndexService;
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

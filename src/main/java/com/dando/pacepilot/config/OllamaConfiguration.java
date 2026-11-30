@@ -1,7 +1,7 @@
 package com.dando.pacepilot.config;
 
-import com.dando.pacepilot.embedding.EmbeddingProvider;
-import com.dando.pacepilot.embedding.ollama.OllamaEmbeddingProvider;
+import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
+import com.dando.pacepilot.ai.embedding.ollama.OllamaEmbeddingProvider;
 import com.dando.pacepilot.generation.TextGenerationProvider;
 import com.dando.pacepilot.generation.ollama.OllamaTextGenerationProvider;
 import com.dando.pacepilot.ollama.OllamaProperties;

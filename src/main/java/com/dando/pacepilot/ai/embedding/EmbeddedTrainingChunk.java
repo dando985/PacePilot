@@ -1,4 +1,4 @@
-package com.dando.pacepilot.embedding;
+package com.dando.pacepilot.ai.embedding;
 
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
 

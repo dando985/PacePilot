@@ -1,4 +1,4 @@
-package com.dando.pacepilot.embedding;
+package com.dando.pacepilot.ai.embedding.exception;
 
 public class EmbeddingException extends RuntimeException {
 

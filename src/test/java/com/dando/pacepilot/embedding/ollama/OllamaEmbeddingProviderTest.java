@@ -1,6 +1,7 @@
 package com.dando.pacepilot.embedding.ollama;
 
-import com.dando.pacepilot.embedding.EmbeddingException;
+import com.dando.pacepilot.ai.embedding.exception.EmbeddingException;
+import com.dando.pacepilot.ai.embedding.ollama.OllamaEmbeddingProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;

@@ -1,5 +1,8 @@
 package com.dando.pacepilot.embedding;
 
+import com.dando.pacepilot.ai.embedding.EmbeddedTrainingChunk;
+import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
+import com.dando.pacepilot.ai.embedding.SemanticIndexService;
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
 import com.dando.pacepilot.knowledge.service.TrainingKnowledgeService;
 import org.junit.jupiter.api.Test;
