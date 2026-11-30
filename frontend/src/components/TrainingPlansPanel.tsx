@@ -14,7 +14,7 @@ import TrainingAssistantPanel from './TrainingAssistantPanel';
 import TrainingPlanProgressSummary from '../features/trainingplan/components/TrainingPlanProgressSummary.tsx';
 import WeeklyTrainingOverview from './WeeklyTrainingOverview';
 
-import type {WorkoutLog} from '../api/types';
+import type {WorkoutLog} from '../features/workoutlog/types';
 import type {GoalType, TrainingPlan} from '../features/trainingplan/types';
 import type {DistanceUnit} from '../shared/types/units';
 import type {DashboardView} from '../app/components/AppSidebar.tsx';

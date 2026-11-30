@@ -1,4 +1,4 @@
-import type {WorkoutLog} from '../../../api/types.ts';
+import type {WorkoutLog} from '../../workoutlog/types';
 import type {TrainingPlan} from '../types.ts';
 import type {DistanceUnit} from '../../../shared/types/units.ts';
 

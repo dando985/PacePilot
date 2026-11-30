@@ -3,7 +3,7 @@ import {useRef, useState} from 'react';
 import {updateWorkoutLog} from '../api/workoutLogs';
 import {ApiError} from '../shared/api/client.ts';
 
-import type {UpdateWorkoutLogRequest, WorkoutLog,} from '../api/types';
+import type {UpdateWorkoutLogRequest, WorkoutLog,} from '../features/workoutlog/types';
 import type {DistanceUnit} from '../shared/types/units';
 
 interface Option<T extends string> {

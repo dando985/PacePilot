@@ -2,7 +2,7 @@ import {useEffect, useId, useState} from 'react';
 
 import {getTodayDate} from '../utils/weeklyTrainingMetrics';
 
-import type {WorkoutLog} from '../api/types';
+import type {WorkoutLog} from '../features/workoutlog/types';
 import type {TrainingPlan, WorkoutType} from '../features/trainingplan/types';
 
 const workoutTypeLabels: Record<WorkoutType, string> = {
