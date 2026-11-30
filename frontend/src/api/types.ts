@@ -1,16 +1,4 @@
-import type {DistanceUnit, WeightUnit} from '../shared/types/units';
-
-export type Gender =
-    | 'MALE'
-    | 'FEMALE'
-    | 'NON_BINARY'
-    | 'OTHER'
-    | 'PREFER_NOT_TO_SAY';
-
-export type ExperienceLevel =
-    | 'BEGINNER'
-    | 'INTERMEDIATE'
-    | 'ADVANCED';
+import type {DistanceUnit} from '../shared/types/units';
 
 export type GoalType =
     | 'GENERAL_FITNESS'
@@ -25,38 +13,11 @@ export interface FitnessGoal {
     targetTimeMinutes: number | null;
 }
 
-export interface AthleteProfile {
-    id: string;
-    displayName: string;
-    birthDate: string;
-    weight: number;
-    weightUnit: WeightUnit;
-    gender: Gender;
-    experienceLevel: ExperienceLevel;
-}
 
 export interface CreateFitnessGoalRequest {
     type: GoalType;
     targetDate: string;
     targetTimeMinutes?: number | null;
-}
-
-export interface CreateAthleteProfileRequest {
-    displayName: string;
-    birthDate: string;
-    weight: number;
-    weightUnit: WeightUnit;
-    gender: Gender;
-    experienceLevel: ExperienceLevel;
-}
-
-export interface UpdateAthleteProfileRequest {
-    displayName: string;
-    birthDate: string;
-    weight: number;
-    weightUnit: WeightUnit;
-    gender: Gender;
-    experienceLevel: ExperienceLevel;
 }
 
 export type WorkoutType =
