@@ -10,7 +10,7 @@ import EditWorkoutLogForm from '../features/workoutlog/components/EditWorkoutLog
 import GenerateTrainingPlanForm from '../features/trainingplan/components/GenerateTrainingPlanForm.tsx';
 import RenameTrainingPlanForm from '../features/trainingplan/components/RenameTrainingPlanForm.tsx';
 import TodayWorkoutCard from './TodayWorkoutCard.tsx';
-import TrainingAssistantPanel from './TrainingAssistantPanel';
+import TrainingAssistantPanel from '../features/assistant/components/TrainingAssistantPanel.tsx';
 import TrainingPlanProgressSummary from '../features/trainingplan/components/TrainingPlanProgressSummary.tsx';
 import WeeklyTrainingOverview from './WeeklyTrainingOverview';
 

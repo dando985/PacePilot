@@ -1,6 +1,6 @@
 import {useEffect, useId, useState} from 'react';
 
-import {getTodayDate} from '../utils/weeklyTrainingMetrics.ts';
+import {getTodayDate} from '../features/dashboard/utils/weeklyTrainingMetrics.ts';
 
 import type {WorkoutLog} from '../features/workoutlog/types.ts';
 import type {TrainingPlan, WorkoutType} from '../features/trainingplan/types.ts';

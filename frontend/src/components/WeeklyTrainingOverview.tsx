@@ -2,7 +2,7 @@ import {useId, useMemo, useState} from 'react';
 
 import WeeklyMetricChart from './WeeklyMetricChart';
 
-import {addDays, calculateWeeklyTrainingMetrics, formatPace, getWeekStart} from '../utils/weeklyTrainingMetrics';
+import {addDays, calculateWeeklyTrainingMetrics, formatPace, getWeekStart} from '../features/dashboard/utils/weeklyTrainingMetrics.ts';
 
 import type {WorkoutLog} from '../features/workoutlog/types';
 import type {TrainingPlan} from '../features/trainingplan/types';

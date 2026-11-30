@@ -1,6 +1,6 @@
-import type {WorkoutLog} from '../features/workoutlog/types';
-import type {PlannedWorkout, TrainingPlan} from '../features/trainingplan/types';
-import type {DistanceUnit} from '../shared/types/units';
+import type {WorkoutLog} from '../../workoutlog/types.ts';
+import type {PlannedWorkout, TrainingPlan} from '../../trainingplan/types.ts';
+import type {DistanceUnit} from '../../../shared/types/units.ts';
 
 const KILOMETERS_PER_MILE = 1.609344;
 
