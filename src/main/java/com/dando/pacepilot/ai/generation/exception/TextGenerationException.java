@@ -1,4 +1,4 @@
-package com.dando.pacepilot.generation;
+package com.dando.pacepilot.ai.generation.exception;
 
 public class TextGenerationException extends RuntimeException {
 

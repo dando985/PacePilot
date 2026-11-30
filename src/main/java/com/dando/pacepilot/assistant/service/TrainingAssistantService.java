@@ -4,7 +4,7 @@ import com.dando.pacepilot.assistant.domain.TrainingAnswer;
 import com.dando.pacepilot.assistant.domain.TrainingAnswerSource;
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
 import com.dando.pacepilot.athlete.service.AthleteProfileService;
-import com.dando.pacepilot.generation.TextGenerationProvider;
+import com.dando.pacepilot.ai.generation.TextGenerationProvider;
 import com.dando.pacepilot.retrieval.SemanticRetriever;
 import com.dando.pacepilot.retrieval.SemanticSearchResult;
 import com.dando.pacepilot.trainingplan.domain.TrainingPlan;

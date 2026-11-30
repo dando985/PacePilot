@@ -3,7 +3,7 @@ package com.dando.pacepilot.assistant.api;
 import com.dando.pacepilot.assistant.domain.TrainingAnswer;
 import com.dando.pacepilot.assistant.service.TrainingAssistantService;
 import com.dando.pacepilot.ai.embedding.exception.EmbeddingException;
-import com.dando.pacepilot.generation.TextGenerationException;
+import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

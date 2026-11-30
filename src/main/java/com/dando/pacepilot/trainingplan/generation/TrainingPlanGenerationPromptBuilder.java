@@ -1,7 +1,7 @@
 package com.dando.pacepilot.trainingplan.generation;
 
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
-import com.dando.pacepilot.generation.TextGenerationException;
+import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
 import com.dando.pacepilot.retrieval.SemanticSearchResult;
 import com.dando.pacepilot.shared.domain.DistanceUnit;
 import com.dando.pacepilot.trainingplan.api.GenerateTrainingPlanRequest;

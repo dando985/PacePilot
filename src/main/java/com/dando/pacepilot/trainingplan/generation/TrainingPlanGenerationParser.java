@@ -1,6 +1,6 @@
 package com.dando.pacepilot.trainingplan.generation;
 
-import com.dando.pacepilot.generation.TextGenerationException;
+import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
 import com.dando.pacepilot.trainingplan.domain.WorkoutType;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;

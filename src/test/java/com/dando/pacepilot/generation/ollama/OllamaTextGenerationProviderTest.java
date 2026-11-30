@@ -1,6 +1,7 @@
 package com.dando.pacepilot.generation.ollama;
 
-import com.dando.pacepilot.generation.TextGenerationException;
+import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
+import com.dando.pacepilot.ai.ollama.OllamaTextGenerationProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

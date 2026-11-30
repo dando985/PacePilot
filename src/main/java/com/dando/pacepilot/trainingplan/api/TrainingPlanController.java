@@ -1,7 +1,7 @@
 package com.dando.pacepilot.trainingplan.api;
 
 import com.dando.pacepilot.ai.embedding.exception.EmbeddingException;
-import com.dando.pacepilot.generation.TextGenerationException;
+import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
 import com.dando.pacepilot.trainingplan.domain.TrainingPlan;
 import com.dando.pacepilot.trainingplan.exception.InvalidTrainingPlanException;
 import com.dando.pacepilot.trainingplan.generation.TrainingPlanGenerationService;

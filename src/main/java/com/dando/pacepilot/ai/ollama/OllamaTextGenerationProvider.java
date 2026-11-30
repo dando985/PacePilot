@@ -1,7 +1,7 @@
-package com.dando.pacepilot.generation.ollama;
+package com.dando.pacepilot.ai.ollama;
 
-import com.dando.pacepilot.generation.TextGenerationException;
-import com.dando.pacepilot.generation.TextGenerationProvider;
+import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
+import com.dando.pacepilot.ai.generation.TextGenerationProvider;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;

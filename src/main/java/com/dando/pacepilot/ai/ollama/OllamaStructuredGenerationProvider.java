@@ -1,7 +1,7 @@
-package com.dando.pacepilot.generation.ollama;
+package com.dando.pacepilot.ai.ollama;
 
-import com.dando.pacepilot.generation.StructuredGenerationProvider;
-import com.dando.pacepilot.generation.TextGenerationException;
+import com.dando.pacepilot.ai.generation.StructuredGenerationProvider;
+import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.http.MediaType;
