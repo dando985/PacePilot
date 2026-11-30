@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
-import {changePassword, deleteAccount, getCurrentAccount, logout} from './api/auth';
+import {changePassword, deleteAccount, getCurrentAccount, logout} from './features/account/api/auth.ts';
 import {getCurrentAthleteProfile} from './api/athletes';
 import {ApiError, setApiSession, subscribeToSessionExpiry} from './shared/api/client.ts';
 

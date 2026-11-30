@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 
-import {registerAccount} from '../api/auth';
+import {registerAccount} from '../features/account/api/auth.ts';
 import {ApiError} from '../shared/api/client.ts';
 
 import type {UserAccount} from '../features/account/types';
