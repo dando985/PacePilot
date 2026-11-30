@@ -1,4 +1,4 @@
-package com.dando.pacepilot.ollama;
+package com.dando.pacepilot.ai.ollama;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

@@ -4,7 +4,7 @@ import com.dando.pacepilot.ai.embedding.EmbeddingProvider;
 import com.dando.pacepilot.ai.ollama.OllamaEmbeddingProvider;
 import com.dando.pacepilot.ai.generation.TextGenerationProvider;
 import com.dando.pacepilot.ai.ollama.OllamaTextGenerationProvider;
-import com.dando.pacepilot.ollama.OllamaProperties;
+import com.dando.pacepilot.ai.ollama.OllamaProperties;
 import com.dando.pacepilot.ai.generation.StructuredGenerationProperties;
 import com.dando.pacepilot.ai.generation.StructuredGenerationProvider;
 import com.dando.pacepilot.ai.ollama.OllamaStructuredGenerationProvider;
