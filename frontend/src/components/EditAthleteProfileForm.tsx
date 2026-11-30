@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 
 import {updateAthleteProfile} from '../api/athletes';
-import {ApiError} from '../api/client';
+import {ApiError} from '../shared/api/client.ts';
 
 import type {AthleteProfile, ExperienceLevel, Gender, UpdateAthleteProfileRequest, WeightUnit} from '../api/types';
 

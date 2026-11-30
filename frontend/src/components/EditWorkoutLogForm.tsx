@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 
 import {updateWorkoutLog} from '../api/workoutLogs';
-import {ApiError} from '../api/client';
+import {ApiError} from '../shared/api/client.ts';
 
 import type {DistanceUnit, UpdateWorkoutLogRequest, WorkoutLog,} from '../api/types';
 

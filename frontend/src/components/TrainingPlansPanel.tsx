@@ -3,7 +3,7 @@ import type {ReactNode} from 'react';
 
 import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../api/trainingPlans';
 import {deleteWorkoutLog, getWorkoutLogs} from '../api/workoutLogs';
-import {ApiError} from '../api/client';
+import {ApiError} from '../shared/api/client.ts';
 
 import CreateWorkoutLogForm from './CreateWorkoutLogForm';
 import EditWorkoutLogForm from './EditWorkoutLogForm';
@@ -15,7 +15,7 @@ import TrainingPlanProgressSummary from './TrainingPlanProgressSummary';
 import WeeklyTrainingOverview from './WeeklyTrainingOverview';
 
 import type {DistanceUnit, GoalType, TrainingPlan, WorkoutLog} from '../api/types';
-import type {DashboardView} from './AppSidebar';
+import type {DashboardView} from '../app/components/AppSidebar.tsx';
 
 type PlanState =
     | {

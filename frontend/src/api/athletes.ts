@@ -1,4 +1,4 @@
-import {ApiError, apiRequest} from './client';
+import {ApiError, apiRequest} from '../shared/api/client.ts';
 
 import type {AthleteProfile, CreateAthleteProfileRequest, UpdateAthleteProfileRequest} from './types';
 

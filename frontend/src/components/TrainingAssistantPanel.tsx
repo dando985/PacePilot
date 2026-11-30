@@ -1,7 +1,7 @@
 import {useEffect, useId, useRef, useState} from 'react';
 
 import {askTrainingAssistant} from '../api/assistant';
-import {ApiError} from '../api/client';
+import {ApiError} from '../shared/api/client.ts';
 
 import type {AskTrainingAssistantRequest, TrainingAnswer, TrainingPlan} from '../api/types';
 

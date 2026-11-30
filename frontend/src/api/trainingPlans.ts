@@ -1,4 +1,4 @@
-import {apiRequest} from './client';
+import {apiRequest} from '../shared/api/client.ts';
 
 import type {CreateTrainingPlanRequest, GenerateTrainingPlanRequest, RenameTrainingPlanRequest, TrainingPlan,
 UpdateTrainingPlanArchiveRequest} from './types';

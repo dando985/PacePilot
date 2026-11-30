@@ -1,4 +1,4 @@
-import {apiRequest} from './client';
+import {apiRequest} from '../shared/api/client.ts';
 
 import type {CreateWorkoutLogRequest, WorkoutLog, UpdateWorkoutLogRequest} from './types';
 

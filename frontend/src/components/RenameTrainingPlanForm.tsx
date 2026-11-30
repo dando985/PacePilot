@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 
 import {renameTrainingPlan} from '../api/trainingPlans';
-import {ApiError} from '../api/client';
+import {ApiError} from '../shared/api/client.ts';
 
 import type {RenameTrainingPlanRequest, TrainingPlan} from '../api/types';
 
