@@ -1,4 +1,4 @@
-package com.dando.pacepilot.assistant;
+package com.dando.pacepilot.assistant.service;
 
 import com.dando.pacepilot.athlete.domain.AthleteProfile;
 import com.dando.pacepilot.knowledge.domain.TrainingChunk;
