@@ -1,6 +1,4 @@
-export type DistanceUnit = 'MILES' | 'KILOMETERS';
-
-export type WeightUnit = 'KILOGRAMS' | 'POUNDS';
+import type {DistanceUnit, WeightUnit} from '../shared/types/units';
 
 export type Gender =
     | 'MALE'
