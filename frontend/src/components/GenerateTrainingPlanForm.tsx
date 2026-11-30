@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 
-import {generateTrainingPlan} from '../api/trainingPlans';
+import {generateTrainingPlan} from '../features/trainingplan/api/trainingPlans.ts';
 import {ApiError} from '../shared/api/client.ts';
 
 import type {GenerateTrainingPlanRequest, GoalType, TrainingPlan,} from '../features/trainingplan/types';

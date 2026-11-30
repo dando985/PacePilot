@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
-import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../api/trainingPlans';
+import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../features/trainingplan/api/trainingPlans.ts';
 import {deleteWorkoutLog, getWorkoutLogs} from '../api/workoutLogs';
 import {ApiError} from '../shared/api/client.ts';
 

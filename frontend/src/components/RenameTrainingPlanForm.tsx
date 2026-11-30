@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 
-import {renameTrainingPlan} from '../api/trainingPlans';
+import {renameTrainingPlan} from '../features/trainingplan/api/trainingPlans.ts';
 import {ApiError} from '../shared/api/client.ts';
 
 import type {RenameTrainingPlanRequest, TrainingPlan} from '../features/trainingplan/types';
