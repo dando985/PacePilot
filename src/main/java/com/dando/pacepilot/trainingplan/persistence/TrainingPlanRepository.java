@@ -10,6 +10,10 @@ public interface TrainingPlanRepository {
 
     TrainingPlan save(TrainingPlan plan);
 
+    Optional<TrainingPlan> update(TrainingPlan plan);
+
+    Optional<TrainingPlan> findByIdForUpdate(UUID id);
+
     Optional<TrainingPlan> rename(UUID planId, String newName);
 
     Optional<TrainingPlan> setArchived(UUID planId, boolean archived);
