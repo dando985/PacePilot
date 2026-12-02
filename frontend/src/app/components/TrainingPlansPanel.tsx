@@ -1,16 +1,9 @@
 import {useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 
-import {
-    deleteTrainingPlan,
-    getTrainingPlans,
-    setTrainingPlanArchived,
-} from '../../features/trainingplan/api/trainingPlans.ts';
+import {deleteTrainingPlan, getTrainingPlans, setTrainingPlanArchived} from '../../features/trainingplan/api/trainingPlans.ts';
 
-import {
-    deleteWorkoutLog,
-    getWorkoutLogs,
-} from '../../features/workoutlog/api/workoutLogs.ts';
+import {deleteWorkoutLog, getWorkoutLogs} from '../../features/workoutlog/api/workoutLogs.ts';
 
 import {ApiError} from '../../shared/api/client.ts';
 
@@ -26,10 +19,7 @@ import TrainingPlanProgressSummary from '../../features/trainingplan/components/
 import WeeklyTrainingOverview from '../../features/dashboard/components/WeeklyTrainingOverview.tsx';
 
 import type {WorkoutLog} from '../../features/workoutlog/types.ts';
-import type {
-    GoalType,
-    TrainingPlan,
-} from '../../features/trainingplan/types.ts';
+import type {GoalType, TrainingPlan} from '../../features/trainingplan/types.ts';
 import type {DistanceUnit} from '../../shared/types/units.ts';
 import type {DashboardView} from './AppSidebar.tsx';
 
@@ -87,26 +77,17 @@ export default function TrainingPlansPanel(
         settingsContent?: ReactNode;
     },
 ) {
-    const [planState, setPlanState] = useState<PlanState>({
-        status: 'loading',
-        plans: [],
-        logs: null,
-    });
+    const [planState, setPlanState] = useState<PlanState>({status: 'loading', plans: [], logs: null});
 
     const [reloadCount, setReloadCount] = useState(0);
-    const [renamingPlanId, setRenamingPlanId] =
-        useState<string | null>(null);
-    const [editingPlanId, setEditingPlanId] =
-        useState<string | null>(null);
+    const [renamingPlanId, setRenamingPlanId] = useState<string | null>(null);
+    const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
     const [planEditSaving, setPlanEditSaving] = useState(false);
-    const [editingLogId, setEditingLogId] =
-        useState<string | null>(null);
-    const [planMessage, setPlanMessage] =
-        useState<string | null>(null);
+    const [editingLogId, setEditingLogId] = useState<string | null>(null);
+    const [planMessage, setPlanMessage] = useState<string | null>(null);
     const [showArchived, setShowArchived] = useState(false);
 
-    const [archiveState, setArchiveState] =
-        useState<ArchiveState>({status: 'idle'});
+    const [archiveState, setArchiveState] = useState<ArchiveState>({status: 'idle'});
 
     const [showGenerationForm, setShowGenerationForm] = useState(false);
     const [generationFormVersion, setGenerationFormVersion] = useState(0);
@@ -114,11 +95,9 @@ export default function TrainingPlansPanel(
     const [showCustomForm, setShowCustomForm] = useState(false);
     const [customFormVersion, setCustomFormVersion] = useState(0);
 
-    const [logDeleteState, setLogDeleteState] =
-        useState<LogDeleteState>({status: 'idle'});
+    const [logDeleteState, setLogDeleteState] = useState<LogDeleteState>({status: 'idle'});
 
-    const [planDeleteState, setPlanDeleteState] =
-        useState<PlanDeleteState>({status: 'idle'});
+    const [planDeleteState, setPlanDeleteState] = useState<PlanDeleteState>({status: 'idle'});
 
     const archivePending = useRef(false);
     const deletePending = useRef(false);
@@ -126,20 +105,14 @@ export default function TrainingPlansPanel(
 
     const archiving = archiveState.status === 'saving';
 
-    const deleting =
-        logDeleteState.status === 'deleting'
-        || planDeleteState.status === 'deleting';
+    const deleting = logDeleteState.status === 'deleting' || planDeleteState.status === 'deleting';
 
     const generationFormId = `plan-generation-${props.athleteId}`;
     const customFormId = `custom-plan-${props.athleteId}`;
 
-    const showDashboard =
-        props.activeView === undefined
-        || props.activeView === 'dashboard';
+    const showDashboard = props.activeView === undefined || props.activeView === 'dashboard';
 
-    const showTrainingPlans =
-        props.activeView === undefined
-        || props.activeView === 'training-plans';
+    const showTrainingPlans = props.activeView === undefined || props.activeView === 'training-plans';
 
     useEffect(() => {
         const controller = new AbortController();
@@ -166,21 +139,15 @@ export default function TrainingPlansPanel(
                     });
 
                     setRenamingPlanId(currentId =>
-                        plans.some(plan => plan.id === currentId)
-                            ? currentId
-                            : null,
+                        plans.some(plan => plan.id === currentId) ? currentId : null
                     );
 
                     setEditingPlanId(currentId =>
-                        plans.some(plan => plan.id === currentId)
-                            ? currentId
-                            : null,
+                        plans.some(plan => plan.id === currentId) ? currentId : null
                     );
 
                     setEditingLogId(currentId =>
-                        logs.some(log => log.id === currentId)
-                            ? currentId
-                            : null,
+                        logs.some(log => log.id === currentId) ? currentId : null
                     );
                 }
             } catch (error: unknown) {
@@ -193,9 +160,7 @@ export default function TrainingPlansPanel(
                     plans: current.plans,
                     logs: current.logs,
                     message:
-                        error instanceof ApiError
-                            ? error.message
-                            : 'Unable to load training plans and workout logs. Please try again.',
+                        error instanceof ApiError ? error.message : 'Unable to load training plans and workout logs. Please try again.'
                 }));
             }
         }
@@ -224,9 +189,7 @@ export default function TrainingPlansPanel(
         setPlanMessage(null);
 
         setArchiveState(current =>
-            current.status === 'saving'
-                ? current
-                : {status: 'idle'},
+            current.status === 'saving' ? current : {status: 'idle'}
         );
 
         setPlanState(current => ({
@@ -264,11 +227,7 @@ export default function TrainingPlansPanel(
     }
 
     function startEditingPlan(planId: string) {
-        if (
-            archivePending.current
-            || deletePending.current
-            || planEditSaving
-        ) {
+        if (archivePending.current || deletePending.current || planEditSaving) {
             return;
         }
 
@@ -291,11 +250,7 @@ export default function TrainingPlansPanel(
     }
 
     function startRenamingPlan(planId: string) {
-        if (
-            archivePending.current
-            || deletePending.current
-            || planEditSaving
-        ) {
+        if (archivePending.current || deletePending.current || planEditSaving) {
             return;
         }
 
@@ -324,17 +279,11 @@ export default function TrainingPlansPanel(
 
             return {
                 ...current,
-                plans: current.plans.map(plan =>
-                    plan.id === renamedPlan.id
-                        ? renamedPlan
-                        : plan,
-                ),
+                plans: current.plans.map(plan => plan.id === renamedPlan.id ? renamedPlan : plan,)
             };
         });
 
-        setRenamingPlanId(currentId =>
-            currentId === renamedPlan.id ? null : currentId,
-        );
+        setRenamingPlanId(currentId => currentId === renamedPlan.id ? null : currentId);
 
         setPlanMessage(`Renamed plan to ${renamedPlan.name}.`);
         setReloadCount(count => count + 1);
@@ -355,10 +304,7 @@ export default function TrainingPlansPanel(
 
         setPlanDeleteState({status: 'idle'});
         setPlanMessage(null);
-        setArchiveState({
-            status: 'saving',
-            planId: plan.id,
-        });
+        setArchiveState({status: 'saving', planId: plan.id});
 
         let updatedPlan: TrainingPlan;
 
@@ -372,7 +318,7 @@ export default function TrainingPlansPanel(
                 message:
                     error instanceof ApiError
                         ? error.message
-                        : 'Unable to confirm the archive change. Refresh training plans to check its status.',
+                        : 'Unable to confirm the archive change. Refresh training plans to check its status.'
             });
 
             return;
@@ -387,19 +333,13 @@ export default function TrainingPlansPanel(
 
             return {
                 ...current,
-                plans: current.plans.map(existing =>
-                    existing.id === updatedPlan.id
-                        ? updatedPlan
-                        : existing,
-                ),
+                plans: current.plans.map(existing => existing.id === updatedPlan.id ? updatedPlan : existing),
             };
         });
 
         setArchiveState({status: 'idle'});
 
-        setPlanMessage(
-            `${updatedPlan.archived ? 'Archived' : 'Restored'} ${updatedPlan.name}.`,
-        );
+        setPlanMessage(`${updatedPlan.archived ? 'Archived' : 'Restored'} ${updatedPlan.name}.`);
 
         setReloadCount(count => count + 1);
     }
@@ -431,10 +371,7 @@ export default function TrainingPlansPanel(
         setReloadCount(count => count + 1);
     }
 
-    async function handleDeleteLog(
-        log: WorkoutLog,
-        workoutTitle: string,
-    ) {
+    async function handleDeleteLog(log: WorkoutLog, workoutTitle: string) {
         if (deletePending.current || archivePending.current) {
             return;
         }
@@ -451,10 +388,7 @@ export default function TrainingPlansPanel(
         deletePending.current = true;
 
         setPlanDeleteState({status: 'idle'});
-        setLogDeleteState({
-            status: 'deleting',
-            logId: log.id,
-        });
+        setLogDeleteState({status: 'deleting', logId: log.id});
         setPlanMessage(null);
 
         try {
@@ -483,7 +417,7 @@ export default function TrainingPlansPanel(
             return {
                 ...current,
                 logs: current.logs.filter(
-                    existing => existing.id !== log.id,
+                    existing => existing.id !== log.id
                 ),
             };
         });
@@ -519,25 +453,18 @@ export default function TrainingPlansPanel(
         }
 
         const workoutIds = new Set(
-            plan.weeks.flatMap(week =>
-                week.workouts.map(workout => workout.id),
-            ),
+            plan.weeks.flatMap(week => week.workouts.map(workout => workout.id)),
         );
 
         const deletedLogIds = new Set(
             (planState.logs ?? [])
-                .filter(log =>
-                    workoutIds.has(log.plannedWorkoutId),
-                )
-                .map(log => log.id),
+                .filter(log => workoutIds.has(log.plannedWorkoutId))
+                .map(log => log.id)
         );
 
         deletePending.current = true;
 
-        setPlanDeleteState({
-            status: 'deleting',
-            planId: plan.id,
-        });
+        setPlanDeleteState({status: 'deleting', planId: plan.id});
         setLogDeleteState({status: 'idle'});
         setArchiveState({status: 'idle'});
         setPlanMessage(null);
@@ -550,7 +477,7 @@ export default function TrainingPlansPanel(
                 message:
                     error instanceof ApiError
                         ? error.message
-                        : 'Unable to confirm plan deletion. Refresh training plans to check whether the plan was deleted.',
+                        : 'Unable to confirm plan deletion. Refresh training plans to check whether the plan was deleted.'
             });
 
             return;
@@ -567,24 +494,14 @@ export default function TrainingPlansPanel(
 
             return {
                 ...current,
-                plans: current.plans.filter(
-                    existing => existing.id !== plan.id,
-                ),
-                logs: current.logs.filter(
-                    log => !workoutIds.has(log.plannedWorkoutId),
-                ),
+                plans: current.plans.filter(existing => existing.id !== plan.id),
+                logs: current.logs.filter(log => !workoutIds.has(log.plannedWorkoutId))
             };
         });
 
-        setRenamingPlanId(currentId =>
-            currentId === plan.id ? null : currentId,
-        );
+        setRenamingPlanId(currentId => currentId === plan.id ? null : currentId);
 
-        setEditingLogId(currentId =>
-            currentId !== null && deletedLogIds.has(currentId)
-                ? null
-                : currentId,
-        );
+        setEditingLogId(currentId => currentId !== null && deletedLogIds.has(currentId) ? null : currentId);
 
         setPlanDeleteState({status: 'idle'});
         setPlanMessage(`Deleted "${plan.name}" and its workout logs.`);
@@ -592,11 +509,7 @@ export default function TrainingPlansPanel(
     }
 
     const visiblePlans =
-        planState.status === 'success'
-            ? planState.plans.filter(
-                plan => showArchived || !plan.archived,
-            )
-            : [];
+        planState.status === 'success' ? planState.plans.filter(plan => showArchived || !plan.archived) : [];
 
     const logsByWorkoutId = new Map<string, WorkoutLog>();
 
@@ -609,13 +522,9 @@ export default function TrainingPlansPanel(
     return (
         <div className="training-workspace">
             <div className="training-workspace-main">
-                {logDeleteState.status === 'error' && (
-                    <p role="alert">{logDeleteState.message}</p>
-                )}
+                {logDeleteState.status === 'error' && (<p role="alert">{logDeleteState.message}</p>)}
 
-                {planDeleteState.status === 'error' && (
-                    <p role="alert">{planDeleteState.message}</p>
-                )}
+                {planDeleteState.status === 'error' && (<p role="alert">{planDeleteState.message}</p>)}
 
                 <section
                     className="dashboard-view"
@@ -624,9 +533,7 @@ export default function TrainingPlansPanel(
                 >
                     {planState.status === 'loading' && (
                         <p role="status">
-                            {planState.logs === null
-                                ? 'Loading your training data...'
-                                : 'Refreshing your training data...'}
+                            {planState.logs === null ? 'Loading your training data...' : 'Refreshing your training data...'}
                         </p>
                     )}
 
@@ -638,15 +545,7 @@ export default function TrainingPlansPanel(
                                 <p>Showing previously loaded training data.</p>
                             )}
 
-                            <button
-                                type="button"
-                                onClick={reloadPlans}
-                                disabled={
-                                    archiving
-                                    || deleting
-                                    || planEditSaving
-                                }
-                            >
+                            <button type="button" onClick={reloadPlans} disabled={archiving || deleting || planEditSaving}>
                                 Retry
                             </button>
                         </div>
@@ -654,26 +553,14 @@ export default function TrainingPlansPanel(
 
                     {planState.logs !== null && (
                         <>
-                            <TodayWorkoutCard
-                                athleteId={props.athleteId}
-                                plans={planState.plans}
-                                logs={planState.logs}
-                            />
+                            <TodayWorkoutCard athleteId={props.athleteId} plans={planState.plans} logs={planState.logs}/>
 
-                            <WeeklyTrainingOverview
-                                athleteId={props.athleteId}
-                                plans={planState.plans}
-                                logs={planState.logs}
-                            />
+                            <WeeklyTrainingOverview athleteId={props.athleteId} plans={planState.plans} logs={planState.logs}/>
                         </>
                     )}
                 </section>
 
-                <section
-                    className="training-plans"
-                    aria-label="Training plans"
-                    hidden={!showTrainingPlans}
-                >
+                <section className="training-plans" aria-label="Training plans" hidden={!showTrainingPlans}>
                     <header className="training-plans-header">
                         <h2>Training plans</h2>
 
@@ -681,132 +568,68 @@ export default function TrainingPlansPanel(
                             <button
                                 type="button"
                                 onClick={reloadPlans}
-                                disabled={
-                                    planState.status === 'loading'
-                                    || archiving
-                                    || deleting
-                                    || planEditSaving
-                                }
+                                disabled={planState.status === 'loading' || archiving || deleting || planEditSaving}
                             >
-                                {planState.status === 'error'
-                                    ? 'Retry'
-                                    : 'Refresh'}
+                                {planState.status === 'error' ? 'Retry' : 'Refresh'}
                             </button>
 
-                            <button
-                                type="button"
-                                aria-expanded={showCustomForm}
-                                aria-controls={customFormId}
-                                onClick={() => {
-                                    setShowCustomForm(current => !current);
-                                    setShowGenerationForm(false);
-                                }}
-                                disabled={
-                                    archiving
-                                    || deleting
-                                    || planEditSaving
-                                }
+                            <button type="button" aria-expanded={showCustomForm} aria-controls={customFormId}
+                                    onClick={() => {
+                                        setShowCustomForm(current => !current);
+                                        setShowGenerationForm(false);
+                                    }}
+                                disabled={archiving || deleting || planEditSaving}
                             >
-                                {showCustomForm
-                                    ? 'Hide custom form'
-                                    : 'Create custom plan'}
+                                {showCustomForm ? 'Hide custom form' : 'Create custom plan'}
                             </button>
 
-                            <button
-                                type="button"
-                                aria-expanded={showGenerationForm}
-                                aria-controls={generationFormId}
-                                onClick={() => {
-                                    setShowGenerationForm(current => !current);
-                                    setShowCustomForm(false);
-                                }}
-                                disabled={
-                                    archiving
-                                    || deleting
-                                    || planEditSaving
-                                }
+                            <button type="button" aria-expanded={showGenerationForm} aria-controls={generationFormId}
+                                    onClick={() => {
+                                        setShowGenerationForm(current => !current);
+                                        setShowCustomForm(false);
+                                    }}
+                                disabled={archiving || deleting || planEditSaving}
                             >
                                 <span aria-hidden="true">
                                     {showGenerationForm ? '−' : '+'}
                                 </span>
 
-                                {showGenerationForm
-                                    ? 'Hide AI form'
-                                    : 'Generate with AI'}
+                                {showGenerationForm ? 'Hide AI form' : 'Generate with AI'}
                             </button>
                         </div>
                     </header>
 
-                    <section
-                        id={customFormId}
-                        aria-label="Custom training plan"
-                        hidden={!showCustomForm}
-                    >
-                        <CreateTrainingPlanForm
-                            key={customFormVersion}
-                            athleteId={props.athleteId}
-                            onCreated={handleCustomPlanCreated}
-                        />
+                    <section id={customFormId} aria-label="Custom training plan" hidden={!showCustomForm}>
+                        <CreateTrainingPlanForm key={customFormVersion} athleteId={props.athleteId} onCreated={handleCustomPlanCreated}/>
                     </section>
 
-                    <section
-                        id={generationFormId}
-                        aria-label="New training plan"
-                        hidden={!showGenerationForm}
-                    >
-                        <GenerateTrainingPlanForm
-                            key={generationFormVersion}
-                            athleteId={props.athleteId}
-                            onGenerated={handlePlanGenerated}
-                        />
+                    <section id={generationFormId} aria-label="New training plan" hidden={!showGenerationForm}>
+                        <GenerateTrainingPlanForm key={generationFormVersion} athleteId={props.athleteId} onGenerated={handlePlanGenerated}/>
                     </section>
 
-                    {planMessage !== null && (
-                        <p role="status" className="plan-update-message">
-                            {planMessage}
-                        </p>
-                    )}
+                    {planMessage !== null && (<p role="status" className="plan-update-message">{planMessage}</p>)}
 
-                    {archiveState.status === 'saving' && (
-                        <p role="status">Updating plan archive status...</p>
-                    )}
+                    {archiveState.status === 'saving' && (<p role="status">Updating plan archive status...</p>)}
 
-                    {archiveState.status === 'error' && (
-                        <p role="alert">{archiveState.message}</p>
-                    )}
+                    {archiveState.status === 'error' && (<p role="alert">{archiveState.message}</p>)}
 
                     {planState.status === 'success'
                         && planState.plans.length > 0 && (
                             <p className="plan-archive-filter">
                                 <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={showArchived}
-                                        onChange={event =>
-                                            setShowArchived(
-                                                event.currentTarget.checked,
-                                            )
-                                        }
-                                        disabled={
-                                            archiving
-                                            || deleting
-                                            || planEditSaving
-                                        }
+                                    <input type="checkbox" checked={showArchived}
+                                           onChange={event =>
+                                               setShowArchived(event.currentTarget.checked,)
+                                    }
+                                        disabled={archiving || deleting || planEditSaving}
                                     />
                                     Show archived plans
                                 </label>
                             </p>
                         )}
 
-                    {planState.status === 'loading' && (
-                        <p role="status">
-                            Loading training plans and workout logs...
-                        </p>
-                    )}
-
-                    {planState.status === 'error' && (
-                        <p role="alert">{planState.message}</p>
-                    )}
+                    {planState.status === 'loading' && (<p role="status">Loading training plans and workout logs...</p>)}
+                    {planState.status === 'error' && (<p role="alert">{planState.message}</p>)}
 
                     {planState.status === 'success' && (
                         visiblePlans.length === 0 ? (
@@ -818,87 +641,47 @@ export default function TrainingPlansPanel(
                         ) : (
                             <div className="plan-list">
                                 {visiblePlans.map(plan => (
-                                    <article
-                                        key={plan.id}
-                                        className="plan-card"
-                                        data-archived={plan.archived}
-                                    >
+                                    <article key={plan.id} className="plan-card" data-archived={plan.archived}>
                                         <header className="plan-card-header">
                                             <h3>{plan.name}</h3>
 
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    startEditingPlan(plan.id)
-                                                }
-                                                aria-expanded={
-                                                    editingPlanId === plan.id
-                                                }
-                                                disabled={
-                                                    archiving
-                                                    || deleting
-                                                    || planEditSaving
-                                                    || renamingPlanId === plan.id
-                                                }
+                                            <button type="button" onClick={() => startEditingPlan(plan.id)}
+                                                aria-expanded={editingPlanId === plan.id}
+                                                disabled={archiving || deleting || planEditSaving || renamingPlanId === plan.id}
                                             >
                                                 Edit plan
                                             </button>
 
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    startRenamingPlan(plan.id)
-                                                }
-                                                disabled={
-                                                    archiving
-                                                    || deleting
-                                                    || planEditSaving
-                                                    || editingPlanId === plan.id
-                                                }
+                                            <button type="button" onClick={() => startRenamingPlan(plan.id)}
+                                                disabled={archiving || deleting || planEditSaving || editingPlanId === plan.id}
                                             >
                                                 Rename plan
                                             </button>
                                         </header>
 
                                         {editingPlanId === plan.id && (
-                                            <EditTrainingPlanForm
-                                                key={plan.id}
-                                                plan={plan}
-                                                logs={planState.logs}
-                                                onUpdated={handlePlanUpdated}
-                                                onCancel={() =>
-                                                    setEditingPlanId(null)
-                                                }
-                                                onSavingChange={
-                                                    setPlanEditSaving
-                                                }
+                                            <EditTrainingPlanForm key={plan.id} plan={plan} logs={planState.logs}
+                                                                  onUpdated={handlePlanUpdated}
+                                                                  onCancel={() => setEditingPlanId(null)}
+                                                                  onSavingChange={setPlanEditSaving}
                                             />
                                         )}
 
                                         {renamingPlanId === plan.id && (
-                                            <RenameTrainingPlanForm
-                                                key={plan.id}
-                                                plan={plan}
-                                                onRenamed={handlePlanRenamed}
-                                                onCancel={() =>
-                                                    setRenamingPlanId(null)
-                                                }
+                                            <RenameTrainingPlanForm key={plan.id} plan={plan} onRenamed={handlePlanRenamed}
+                                                                    onCancel={() => setRenamingPlanId(null)}
                                             />
                                         )}
 
                                         <div className="plan-archive-actions">
                                             <p>
                                                 Status:{' '}
-                                                {plan.archived
-                                                    ? 'Archived'
-                                                    : 'Active'}
+                                                {plan.archived ? 'Archived' : 'Active'}
                                             </p>
 
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    void handleArchiveChange(plan)
-                                                }
+                                                onClick={() => void handleArchiveChange(plan)}
                                                 disabled={
                                                     archiving
                                                     || deleting
@@ -909,23 +692,11 @@ export default function TrainingPlansPanel(
                                             >
                                                 {archiveState.status === 'saving'
                                                 && archiveState.planId === plan.id
-                                                    ? (
-                                                        plan.archived
-                                                            ? 'Restoring...'
-                                                            : 'Archiving...'
-                                                    )
-                                                    : (
-                                                        plan.archived
-                                                            ? 'Restore plan'
-                                                            : 'Archive plan'
-                                                    )}
+                                                    ? (plan.archived ? 'Restoring...' : 'Archiving...')
+                                                    : (plan.archived ? 'Restore plan' : 'Archive plan')}
                                             </button>
 
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    void handleDeletePlan(plan)
-                                                }
+                                            <button type="button" onClick={() => void handleDeletePlan(plan)}
                                                 disabled={
                                                     archiving
                                                     || deleting
@@ -935,9 +706,7 @@ export default function TrainingPlansPanel(
                                                 }
                                             >
                                                 {planDeleteState.status === 'deleting'
-                                                && planDeleteState.planId === plan.id
-                                                    ? 'Deleting...'
-                                                    : 'Delete plan'}
+                                                && planDeleteState.planId === plan.id ? 'Deleting...' : 'Delete plan'}
                                             </button>
                                         </div>
 
@@ -971,28 +740,19 @@ export default function TrainingPlansPanel(
                                             {distanceLabels[plan.distanceUnit]}
                                         </p>
 
-                                        <TrainingPlanProgressSummary
-                                            plan={plan}
-                                            logs={planState.logs}
-                                        />
+                                        <TrainingPlanProgressSummary plan={plan} logs={planState.logs}/>
 
                                         <details>
                                             <summary>View workouts</summary>
 
                                             {plan.weeks.map(week => (
-                                                <section
-                                                    key={week.weekNumber}
-                                                    className="plan-week"
-                                                >
+                                                <section key={week.weekNumber} className="plan-week">
                                                     <h4>Week {week.weekNumber}</h4>
                                                     <p>Starts {week.startDate}</p>
 
                                                     <ul className="workout-list">
                                                         {week.workouts.map(workout => {
-                                                            const log =
-                                                                logsByWorkoutId.get(
-                                                                    workout.id,
-                                                                );
+                                                            const log = logsByWorkoutId.get(workout.id,);
 
                                                             return (
                                                                 <li key={workout.id}>
@@ -1006,9 +766,7 @@ export default function TrainingPlansPanel(
                                                                     </p>
 
                                                                     <p className="workout-status">
-                                                                        {log
-                                                                            ? 'Completed'
-                                                                            : 'Not logged'}
+                                                                        {log ? 'Completed' : 'Not logged'}
                                                                     </p>
 
                                                                     {workout.targetDistance !== null
@@ -1016,9 +774,7 @@ export default function TrainingPlansPanel(
                                                                             <p>
                                                                                 Planned distance:{' '}
                                                                                 {workout.targetDistance}{' '}
-                                                                                {workout.distanceUnit === 'MILES'
-                                                                                    ? 'mi'
-                                                                                    : 'km'}
+                                                                                {workout.distanceUnit === 'MILES' ? 'mi' : 'km'}
                                                                             </p>
                                                                         )}
 
@@ -1062,13 +818,12 @@ export default function TrainingPlansPanel(
                                                                                             Edit log
                                                                                         </button>
 
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            onClick={() =>
-                                                                                                void handleDeleteLog(
-                                                                                                    log,
-                                                                                                    workout.title,
-                                                                                                )
+                                                                                        <button type="button"
+                                                                                                onClick={() =>
+                                                                                                    void handleDeleteLog(
+                                                                                                        log,
+                                                                                                        workout.title
+                                                                                                    )
                                                                                             }
                                                                                             disabled={deleting || archiving}
                                                                                         >
@@ -1158,32 +913,19 @@ export default function TrainingPlansPanel(
                     )}
                 </section>
 
-                <section
-                    className="profile-view"
-                    aria-label="Athlete profile"
-                    hidden={props.activeView !== 'profile'}
-                >
+                <section className="profile-view" aria-label="Athlete profile" hidden={props.activeView !== 'profile'}>
                     {props.children}
                 </section>
 
                 {props.activeView === 'settings' && (
-                    <section
-                        className="settings-view"
-                        aria-label="Account settings"
-                    >
+                    <section className="settings-view" aria-label="Account settings">
                         {props.settingsContent}
                     </section>
                 )}
             </div>
 
-            <aside
-                className="assistant-sidebar"
-                aria-label="Training assistant"
-            >
-                <TrainingAssistantPanel
-                    athleteId={props.athleteId}
-                    plans={planState.plans}
-                />
+            <aside className="assistant-sidebar" aria-label="Training assistant">
+                <TrainingAssistantPanel athleteId={props.athleteId} plans={planState.plans}/>
             </aside>
         </div>
     );
