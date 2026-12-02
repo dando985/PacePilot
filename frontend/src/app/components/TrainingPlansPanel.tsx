@@ -13,6 +13,7 @@ import TodayWorkoutCard from '../../features/dashboard/components/TodayWorkoutCa
 import TrainingAssistantPanel from '../../features/assistant/components/TrainingAssistantPanel.tsx';
 import TrainingPlanProgressSummary from '../../features/trainingplan/components/TrainingPlanProgressSummary.tsx';
 import WeeklyTrainingOverview from '../../features/dashboard/components/WeeklyTrainingOverview.tsx';
+import CreateTrainingPlanForm from '../../features/trainingplan/components/CreateTrainingPlanForm.tsx';
 
 import type {WorkoutLog} from '../../features/workoutlog/types.ts';
 import type {GoalType, TrainingPlan} from '../../features/trainingplan/types.ts';
@@ -85,9 +86,14 @@ export default function TrainingPlansPanel(
 
     const [planDeleteState, setPlanDeleteState] = useState<PlanDeleteState>({status: 'idle',});
 
+    const [showCustomForm, setShowCustomForm] = useState(false);
+    const [customFormVersion, setCustomFormVersion] = useState(0);
+
     const archivePending = useRef(false);
     const deletePending = useRef(false);
     const loadController = useRef<AbortController | null>(null);
+
+    const customFormId = `custom-plan-${props.athleteId}`;
 
     const archiving = archiveState.status === 'saving';
     const deleting = logDeleteState.status === 'deleting' || planDeleteState.status === 'deleting';
@@ -174,6 +180,21 @@ export default function TrainingPlansPanel(
         setGenerationFormVersion((version) => version + 1);
         setPlanMessage('New plan generated');
         setReloadCount((count) => count + 1);
+    }
+
+    function handleCustomPlanCreated(plan: TrainingPlan) {
+        setShowCustomForm(false);
+
+        setCustomFormVersion(version => version + 1);
+
+        setPlanMessage(`Created custom plan: ${plan.name}`);
+
+        setPlanState(current => ({
+            ...current,
+            plans: [plan, ...current.plans.filter(existing => existing.id !== plan.id)]}
+        ));
+
+        setReloadCount(count => count + 1);
     }
 
     function startRenamingPlan(planId: string) {
@@ -487,21 +508,42 @@ export default function TrainingPlansPanel(
                         <h2>Training plans</h2>
 
                         <div className="plan-form-actions">
-                            <button type="button" onClick={reloadPlans} disabled={planState.status === 'loading' || archiving || deleting}>
+                            <button type="button" onClick={reloadPlans}
+                                    disabled={planState.status === 'loading' || archiving || deleting}>
                                 {planState.status === 'error' ? 'Retry' : 'Refresh'}
                             </button>
 
+                            <button type="button" aria-expanded={showCustomForm} aria-controls={customFormId}
+                                    onClick={() => {
+                                        setShowCustomForm(current => !current);
+                                        setShowGenerationForm(false);
+                                    }}
+                                disabled={archiving || deleting}
+                            >
+                                {showCustomForm ? 'Hide custom form' : 'Create custom plan'}
+                            </button>
+
                             <button type="button" aria-expanded={showGenerationForm} aria-controls={generationFormId}
-                                    onClick={() => setShowGenerationForm((current) => !current)}
+                                    onClick={() => {
+                                        setShowGenerationForm(current => !current);
+                                        setShowCustomForm(false);
+                                    }}
                                     disabled={archiving || deleting}
                             >
                                 <span aria-hidden="true">
                                     {showGenerationForm ? '−' : '+'}
                                 </span>
-                                {showGenerationForm ? 'Hide form' : 'New plan'}
+
+                                {showGenerationForm ? 'Hide AI form' : 'Generate with AI'}
                             </button>
                         </div>
                     </header>
+
+                    <section id={customFormId} aria-label="Custom training plan" hidden={!showCustomForm}>
+                        <CreateTrainingPlanForm key={customFormVersion} athleteId={props.athleteId}
+                                                onCreated={handleCustomPlanCreated}
+                        />
+                    </section>
 
                     <section id={generationFormId} aria-label="New training plan" hidden={!showGenerationForm}>
                         <GenerateTrainingPlanForm key={generationFormVersion} athleteId={props.athleteId}
@@ -509,11 +551,7 @@ export default function TrainingPlansPanel(
                         />
                     </section>
 
-                    {planMessage !== null && (
-                        <p role="status" className="plan-update-message">
-                            {planMessage}
-                        </p>
-                    )}
+                    {planMessage !== null && (<p role="status" className="plan-update-message">{planMessage}</p>)}
 
                     {archiveState.status === 'saving' && (<p role="status">Updating plan archive status...</p>)}
 
@@ -541,7 +579,7 @@ export default function TrainingPlansPanel(
                         visiblePlans.length === 0 ? (
                             <p>
                                 {planState.plans.length === 0
-                                    ? 'No training plans yet. Choose New plan to create your first one.'
+                                    ? 'No training plans yet. Create a custom plan or generate one with AI.'
                                     : 'No active training plans. Select "Show archived plans" to view or restore archived plans.'}
                             </p>
                         ) : (
