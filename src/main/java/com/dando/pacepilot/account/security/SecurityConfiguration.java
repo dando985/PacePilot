@@ -54,7 +54,7 @@ public class SecurityConfiguration {
                 )
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()   // allow internal error dispatch without login
-                        .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()  // allow CSRF token retrieval without login
+                        .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/api/health").permitAll()  // allow unauthenticated access to these two get routes
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()  // allow unauthenticated access to these two post routes
                         .anyRequest().authenticated()   // all remaining requests need an authorized user
                 )
