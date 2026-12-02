@@ -19,6 +19,10 @@ export function generateTrainingPlan(athleteId: string, request: GenerateTrainin
     return apiRequest<TrainingPlan>(`/athletes/${encodeURIComponent(athleteId)}/training-plans/generate`, {method: 'POST', body: request});
 }
 
+export function updateTrainingPlan(planId: string, request: CreateTrainingPlanRequest): Promise<TrainingPlan> {
+    return apiRequest<TrainingPlan>(`/training-plans/${encodeURIComponent(planId)}`, {method: 'PUT', body: request});
+}
+
 export function renameTrainingPlan(planId: string, request: RenameTrainingPlanRequest): Promise<TrainingPlan> {
     return apiRequest<TrainingPlan>(`/training-plans/${encodeURIComponent(planId)}/name`, {method: 'PATCH', body: request});
 }
