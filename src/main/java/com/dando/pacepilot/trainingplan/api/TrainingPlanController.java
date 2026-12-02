@@ -4,6 +4,7 @@ import com.dando.pacepilot.ai.embedding.exception.EmbeddingException;
 import com.dando.pacepilot.ai.generation.exception.TextGenerationException;
 import com.dando.pacepilot.trainingplan.domain.TrainingPlan;
 import com.dando.pacepilot.trainingplan.exception.InvalidTrainingPlanException;
+import com.dando.pacepilot.trainingplan.exception.TrainingPlanEditConflictException;
 import com.dando.pacepilot.trainingplan.generation.TrainingPlanGenerationService;
 import com.dando.pacepilot.trainingplan.service.TrainingPlanService;
 
@@ -46,6 +47,11 @@ public class TrainingPlanController {
         return ResponseEntity.created(location).body(plan);
     }
 
+    @PutMapping("/api/training-plans/{planId}")
+    public TrainingPlan updatePlan(@PathVariable UUID planId, @Valid @RequestBody CreateTrainingPlanRequest request) {
+        return planService.updatePlan(planId, request);
+    }
+
     @PatchMapping("/api/training-plans/{planId}/name")
     public TrainingPlan renamePlan(@PathVariable UUID planId, @Valid @RequestBody RenameTrainingPlanRequest request) {
         return planService.renamePlan(planId, request);
@@ -80,5 +86,10 @@ public class TrainingPlanController {
     @ExceptionHandler({TextGenerationException.class, EmbeddingException.class})
     public ProblemDetail handleGenerationFailure(RuntimeException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, exception.getMessage());
+    }
+
+    @ExceptionHandler(TrainingPlanEditConflictException.class)
+    public ProblemDetail handleEditConflict(TrainingPlanEditConflictException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 }
