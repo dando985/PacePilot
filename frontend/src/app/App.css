@@ -1673,6 +1673,7 @@ body:has(.athlete-dashboard) .app-header {
 
 .plan-card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.9rem;
   margin-bottom: 1rem;
