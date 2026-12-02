@@ -4,6 +4,7 @@ import com.dando.pacepilot.account.api.AuthController;
 import com.dando.pacepilot.account.persistence.UserAccountEntity;
 import com.dando.pacepilot.account.persistence.UserAccountJpaRepository;
 import com.dando.pacepilot.account.service.UserAccountService;
+import com.dando.pacepilot.configuration.SecurityConfiguration;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

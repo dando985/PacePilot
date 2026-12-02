@@ -1,4 +1,4 @@
-package com.dando.pacepilot.account.security;
+package com.dando.pacepilot.configuration;
 
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
