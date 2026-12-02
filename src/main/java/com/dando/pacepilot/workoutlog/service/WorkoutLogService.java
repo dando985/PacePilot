@@ -37,12 +37,13 @@ public class WorkoutLogService {
         this.profileService = profileService;
     }
 
+    @Transactional
     public WorkoutLog createLog(UUID planId, UUID workoutId, CreateWorkoutLogRequest request) {
         if (planId == null || workoutId == null || request == null) {
             throw new IllegalArgumentException("Plan ID, workout ID, and completion request are required.");
         }
 
-        TrainingPlan plan = planService.getPlanById(planId);
+        TrainingPlan plan = planService.getPlanByIdForUpdate(planId);
         PlannedWorkout workout = findPlannedWorkout(plan, workoutId);
 
         if (logRepository.findByPlannedWorkoutId(workout.id()).isPresent()) {
@@ -50,6 +51,7 @@ public class WorkoutLogService {
         }
 
         WorkoutLog log = toDomain(plan, workout, request);
+
         return logRepository.save(log);
     }
 
