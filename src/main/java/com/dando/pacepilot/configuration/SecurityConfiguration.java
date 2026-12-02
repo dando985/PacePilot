@@ -18,7 +18,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 
-// creates bean for password encoding and bean for filtering HTTP requests by building security rules
+// creates beans for Spring Security configuration, including password encoding, session management, and security filter chain.
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
