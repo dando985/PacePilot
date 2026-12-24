@@ -1,0 +1,7 @@
+# Include only the files needed to build the Spring Boot image.
+**
+!Dockerfile
+!pom.xml
+!src/
+src/*
+!src/main/
