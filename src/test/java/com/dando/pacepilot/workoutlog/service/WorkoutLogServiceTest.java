@@ -99,7 +99,7 @@ class WorkoutLogServiceTest {
         );
 
         // mock the training plan service to return the plan when queried by its ID
-        when(planService.getPlanById(plan.id())).thenReturn(plan);
+        when(planService.getPlanByIdForUpdate(plan.id())).thenReturn(plan);
 
         // mock the workout log repository to return empty when checking for an existing log for the planned workout
         when(logRepository.findByPlannedWorkoutId(workout.id())).thenReturn(Optional.empty());
@@ -155,7 +155,7 @@ class WorkoutLogServiceTest {
         );
 
         // mock the training plan service to return the plan when queried by its ID
-        when(planService.getPlanById(plan.id())).thenReturn(plan);
+        when(planService.getPlanByIdForUpdate(plan.id())).thenReturn(plan);
 
         // mock the workout log repository to return the existing log when checking for an existing log for the planned workout
         when(logRepository.findByPlannedWorkoutId(workout.id())).thenReturn(Optional.of(existing));
