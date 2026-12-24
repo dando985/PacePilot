@@ -29,7 +29,7 @@ The frontend is built with React and TypeScript. A Java and Spring Boot backend 
 | Default models | `embeddinggemma`, `llama3.2:3b` | Semantic embeddings and text/structured generation |
 | Document processing | Apache PDFBox 3, custom Markdown loaders and chunker | Extract and split training knowledge |
 | Testing | JUnit, Mockito, Spring Test, Testcontainers | Service behavior, security requests, and application context checks |
-| Build and local infrastructure | Maven Wrapper, Docker Compose | Backend builds and a local PostgreSQL service |
+| Build and local infrastructure | Maven Wrapper, Docker Desktop, Docker Compose, Caddy | Backend builds and a containerized stack that serves React and the API from one address |
 
 Backend versions are declared in [`pom.xml`](pom.xml); frontend dependency ranges are declared in [`frontend/package.json`](frontend/package.json) and resolved in its lockfile.
 
@@ -114,6 +114,83 @@ The backend assigns training dates from the requested date range and weekly avai
 The generation request fails when no relevant training passages are retrieved. Structured output uses a separate token budget from assistant answers.
 
 ## Run locally
+
+### Docker Desktop on Windows
+
+Start Docker Desktop in Linux container mode and run the commands from the repository root in PowerShell. The services are defined in [`compose.prod.yml`](compose.prod.yml). Caddy serves the React frontend and forwards `/api` requests to Spring Boot at the same address.
+
+#### 1. Configure the local stack
+
+If you don't already have a `.env` file, copy the [`.env.example`](.env.example) template.
+
+```powershell
+if (-not (Test-Path -LiteralPath .\.env)) {
+    Copy-Item -LiteralPath .\.env.example -Destination .\.env
+}
+```
+
+Set `PACEPILOT_DB_PASSWORD` to a unique password in `.env`. These values bind Caddy to your computer and allow session cookies during local HTTP testing.
+
+```dotenv
+PACEPILOT_SITE_ADDRESS=http://localhost
+PACEPILOT_BIND_ADDRESS=127.0.0.1
+PACEPILOT_SECURE_COOKIES=false
+```
+
+Keep `.env` out of Git. The `--quiet` check validates the configuration without printing the database password.
+
+```powershell
+docker compose -f compose.prod.yml config --quiet
+```
+
+#### 2. Build the application images
+
+```powershell
+docker build --progress=plain -f .\Dockerfile -t pacepilot-backend .
+docker build --progress=plain -t pacepilot-frontend .\frontend
+```
+
+The [backend Dockerfile](Dockerfile) builds the Spring Boot JAR and bundles the training documents and Flyway migrations. The [frontend Dockerfile](frontend/Dockerfile) builds the Vite bundle and copies it into the Caddy image. The `./frontend` build context uses the frontend's own `.dockerignore`.
+
+#### 3. Start PostgreSQL and download the Ollama models
+
+```powershell
+docker compose -f compose.prod.yml up -d --wait postgres ollama
+docker compose -f compose.prod.yml exec ollama ollama pull embeddinggemma
+docker compose -f compose.prod.yml exec ollama ollama pull llama3.2:3b
+docker compose -f compose.prod.yml exec ollama ollama list
+```
+
+`embeddinggemma` creates embeddings for retrieval, and `llama3.2:3b` generates coaching answers and training plans. Downloading them through the Ollama container stores them in the `ollama-data` volume, so they are available when you restart the stack.
+
+#### 4. Start Spring Boot and Caddy
+
+```powershell
+docker compose -f compose.prod.yml up -d --no-build --pull never backend frontend
+docker compose -f compose.prod.yml ps
+```
+
+This starts the images you built locally and mounts the [Caddyfile](Caddyfile). Flyway applies database migrations as Spring Boot starts. Once the backend has started, open [http://localhost](http://localhost), register an account, and create an athlete profile. The Docker stack has a separate database volume from the development setup below.
+
+To verify the API route through Caddy, run the following command. It should return HTTP `200`.
+
+```powershell
+(Invoke-WebRequest -UseBasicParsing http://localhost/api/auth/csrf).StatusCode
+```
+
+If the app or API is unavailable, inspect the Spring Boot and Caddy logs.
+
+```powershell
+docker compose -f compose.prod.yml logs --tail 80 backend frontend
+```
+
+#### Stop, resume, or rebuild
+
+- Stop the stack with `docker compose -f compose.prod.yml stop`.
+- Resume the existing containers with `docker compose -f compose.prod.yml start`. PostgreSQL data and downloaded models persist in named volumes.
+- After changing the backend or frontend, rebuild the affected image in step 2 and rerun step 4 to start the updated image.
+
+## Run services separately for development
 
 ### Prerequisites
 
